@@ -153,7 +153,7 @@
           <div class="flex items-baseline gap-2">
             <h1 class="font-serif-display text-lg sm:text-xl font-bold tracking-tight truncate">VākTaraṅga</h1>
             <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाक्तरङ्ग</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">Pro</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">MAX PRO</span>
           </div>
           <p class="text-[11px] truncate" style="color: var(--text-muted);">75+ Languages · All 22 Indian Scheduled Languages · Live Auto-Detect</p>
         </div>
@@ -162,6 +162,10 @@
       <div class="flex items-center gap-2">
         <button id="demoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition cursor-pointer">
           Try Sample
+        </button>
+        <button id="glossaryBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition inline-flex items-center gap-1.5 cursor-pointer" title="Custom domain glossary &amp; auto-correction dictionary">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Glossary
         </button>
         <button id="summaryBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition hidden sm:inline-flex items-center gap-1.5 cursor-pointer" title="Generate smart lecture/meeting summary">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
@@ -418,6 +422,32 @@
     </section>
   </main>
 
+  <!-- Custom Glossary & Auto-Fix Modal -->
+  <div id="glossaryModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
+    <div class="surface-card rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-display text-lg font-bold">Domain Glossary &amp; Auto-Fix</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Automatically fixes misheard Sanskrit, yoga, technical terms &amp; proper nouns before translating.</p>
+        </div>
+        <button id="closeGlossaryBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted cursor-pointer">Close</button>
+      </div>
+      <div class="flex items-center justify-between text-xs surface-muted rounded-xl px-3 py-2">
+        <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+          <input id="glossaryEnabledToggle" type="checkbox" class="accent-amber-600 rounded" checked />
+          Enable auto-correction dictionary
+        </label>
+        <button id="resetGlossaryBtn" type="button" class="text-[11px] font-medium hover:underline cursor-pointer" style="color: var(--accent);">Reset defaults</button>
+      </div>
+      <div class="flex flex-wrap sm:flex-nowrap gap-2">
+        <input id="glossaryFromInput" type="text" placeholder="Heard as (e.g. pranayam)" class="flex-1 min-w-[120px] rounded-lg px-3 py-2 text-xs surface-muted outline-none focus:ring-2 focus:ring-amber-500/40" />
+        <input id="glossaryToInput" type="text" placeholder="Replace with (e.g. prāṇāyāma)" class="flex-1 min-w-[120px] rounded-lg px-3 py-2 text-xs surface-muted outline-none focus:ring-2 focus:ring-amber-500/40" />
+        <button id="addGlossaryBtn" type="button" class="btn-accent px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Add Rule</button>
+      </div>
+      <div id="glossaryList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <!-- Smart Lecture / Meeting Summary Modal -->
   <div id="summaryModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
     <div class="surface-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
@@ -469,6 +499,21 @@
   <script>
     (() => {
       const STORAGE_KEY = 'vaktaranga_session_v3';
+      const GLOSSARY_KEY = 'vaktaranga_glossary_v1';
+      const DEFAULT_GLOSSARY = [
+        { from: 'vanisetu', to: 'VākTaraṅga' },
+        { from: 'vak taranga', to: 'VākTaraṅga' },
+        { from: 'svyasa', to: 'S-VYASA' },
+        { from: 's vyasa', to: 'S-VYASA' },
+        { from: 'pranayam', to: 'prāṇāyāma' },
+        { from: 'patanjali', to: 'Patañjali' },
+        { from: 'ashtanga', to: 'Aṣṭāṅga' },
+        { from: 'samadhi', to: 'samādhi' },
+        { from: 'dhyan', to: 'dhyāna' },
+        { from: 'yogasutra', to: 'Yoga Sūtra' },
+        { from: 'vedanta', to: 'Vedānta' },
+        { from: 'upanishad', to: 'Upaniṣad' }
+      ];
 
       const LANGUAGES = [
         // All 22 Eighth-Schedule Indian Languages + Regional/Classical + South Asia
@@ -656,6 +701,15 @@
       const downloadVttBtn = $('downloadVttBtn');
       const downloadMdBtn = $('downloadMdBtn');
       const downloadJsonBtn = $('downloadJsonBtn');
+      const glossaryBtn = $('glossaryBtn');
+      const glossaryModal = $('glossaryModal');
+      const closeGlossaryBtn = $('closeGlossaryBtn');
+      const glossaryEnabledToggle = $('glossaryEnabledToggle');
+      const resetGlossaryBtn = $('resetGlossaryBtn');
+      const glossaryFromInput = $('glossaryFromInput');
+      const glossaryToInput = $('glossaryToInput');
+      const addGlossaryBtn = $('addGlossaryBtn');
+      const glossaryList = $('glossaryList');
       const summaryBtn = $('summaryBtn');
       const summaryModal = $('summaryModal');
       const summaryContent = $('summaryContent');
@@ -716,6 +770,8 @@
       const txCache = new Map();
       const TX_CACHE_LIMIT = 500;
       let interimAbortController = null;
+      let glossaryRules = [];
+      let glossaryEnabled = true;
       const waveCtx = waveCanvas.getContext('2d');
 
       function showToast(msg) {
@@ -1158,8 +1214,95 @@
         } catch (e) {}
       }
 
-      async function addUtterance(text, forcedSrcCode = null) {
-        const clean = (text || '').trim();
+      function loadGlossary() {
+        try {
+          const raw = localStorage.getItem(GLOSSARY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.rules)) glossaryRules = parsed.rules;
+            else glossaryRules = DEFAULT_GLOSSARY.map(x => ({ ...x }));
+            if (typeof parsed.enabled === 'boolean') glossaryEnabled = parsed.enabled;
+          } else {
+            glossaryRules = DEFAULT_GLOSSARY.map(x => ({ ...x }));
+          }
+        } catch (e) {
+          glossaryRules = DEFAULT_GLOSSARY.map(x => ({ ...x }));
+        }
+        glossaryEnabledToggle.checked = glossaryEnabled;
+      }
+
+      function saveGlossary() {
+        try {
+          localStorage.setItem(GLOSSARY_KEY, JSON.stringify({ enabled: glossaryEnabled, rules: glossaryRules }));
+        } catch (e) {}
+      }
+
+      function renderGlossaryList() {
+        glossaryList.innerHTML = '';
+        if (glossaryRules.length === 0) {
+          glossaryList.innerHTML = `<p class="text-xs text-center py-3" style="color: var(--text-muted);">No glossary rules yet. Add a heard-to-corrected term above.</p>`;
+          return;
+        }
+        glossaryRules.forEach((rule, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg surface-muted text-xs';
+          const text = document.createElement('span');
+          text.innerHTML = `<span class="opacity-70"></span> → <strong style="color: var(--accent);"></strong>`;
+          text.children[0].textContent = rule.from;
+          text.children[1].textContent = rule.to;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'px-1.5 py-0.5 rounded surface-card text-[10px] cursor-pointer hover:text-red-500';
+          del.textContent = 'Remove';
+          del.addEventListener('click', () => {
+            glossaryRules.splice(idx, 1);
+            saveGlossary();
+            renderGlossaryList();
+          });
+          row.appendChild(text);
+          row.appendChild(del);
+          glossaryList.appendChild(row);
+        });
+      }
+
+      function normalizeSpeechText(text) {
+        let out = (text || '').trim().replace(/\s+/g, ' ');
+        if (!out) return '';
+        out = out.replace(/\s+([,.;:?!।])/g, '$1');
+        if (glossaryEnabled && glossaryRules.length > 0) {
+          for (const rule of glossaryRules) {
+            if (!rule.from || !rule.to) continue;
+            const esc = rule.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp('\\b' + esc + '\\b', 'gi');
+            out = out.replace(re, rule.to);
+          }
+        }
+        if (/^[a-z]/.test(out)) out = out.charAt(0).toUpperCase() + out.slice(1);
+        return out;
+      }
+
+      async function verifyTranslationSecondOpinion(seg) {
+        const sTx = (seg.detectedTx && seg.detectedTx !== 'auto' && seg.detectedTx !== 'hi-latn') ? seg.detectedTx : 'en';
+        const tTx = getLang(seg.tgtCode).tx;
+        try {
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(seg.sourceText)}&langpair=${encodeURIComponent(sTx)}|${encodeURIComponent(tTx)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.responseData && data.responseData.translatedText) {
+              seg.altTranslation = data.responseData.translatedText;
+              persistSession();
+              renderHistory();
+              showToast('2nd-opinion translation fetched');
+              return;
+            }
+          }
+        } catch (e) {}
+        showToast('Could not fetch 2nd opinion (offline or rate-limited)');
+      }
+
+      async function addUtterance(text, forcedSrcCode = null, speechMeta = null) {
+        const clean = normalizeSpeechText(text);
         if (!clean) return;
         if (!sessionStartTime) {
           sessionStartTime = Date.now();
@@ -1192,7 +1335,10 @@
           method: instantDet ? instantDet.method : 'Auto',
           tgtCode,
           tgt2Code,
-          starred: false
+          starred: false,
+          speechConf: (speechMeta && typeof speechMeta.conf === 'number') ? speechMeta.conf : null,
+          alternatives: (speechMeta && Array.isArray(speechMeta.alternatives)) ? speechMeta.alternatives : [],
+          altTranslation: ''
         };
         segments.push(seg);
         renderOutputs();
@@ -1358,6 +1504,26 @@
           badge.className = 'px-1.5 py-0.5 rounded detect-pill text-[10px] font-semibold';
           badge.textContent = `${seg.method}${conf}`;
 
+          if (typeof seg.speechConf === 'number' && seg.speechConf < 75) {
+            const lowPill = document.createElement('span');
+            lowPill.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-300';
+            lowPill.textContent = `Low conf ${seg.speechConf}%`;
+            right.appendChild(lowPill);
+          }
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-1.5 py-0.5 rounded surface-card text-[10px] cursor-pointer';
+          editBtn.textContent = 'Edit';
+          editBtn.title = 'Edit transcript & re-translate';
+
+          const verifyBtn = document.createElement('button');
+          verifyBtn.type = 'button';
+          verifyBtn.className = 'px-1.5 py-0.5 rounded surface-card text-[10px] cursor-pointer';
+          verifyBtn.textContent = 'Verify';
+          verifyBtn.title = 'Cross-check with 2nd translation engine';
+          verifyBtn.addEventListener('click', () => verifyTranslationSecondOpinion(seg));
+
           const starBtn = document.createElement('button');
           starBtn.type = 'button';
           starBtn.className = 'px-1.5 py-0.5 rounded surface-card text-[11px] cursor-pointer';
@@ -1389,6 +1555,8 @@
           });
 
           right.appendChild(badge);
+          right.appendChild(editBtn);
+          right.appendChild(verifyBtn);
           right.appendChild(starBtn);
           right.appendChild(speakBtn);
           right.appendChild(delBtn);
@@ -1404,8 +1572,47 @@
           tLine.style.color = 'var(--accent)';
           tLine.textContent = seg.targetText;
 
+          const editBox = document.createElement('div');
+          editBox.className = 'hidden flex gap-1.5 mt-1';
+          const editInput = document.createElement('input');
+          editInput.type = 'text';
+          editInput.className = 'flex-1 rounded-lg px-2.5 py-1 text-xs surface-card outline-none border focus:ring-2 focus:ring-amber-500/40';
+          editInput.style.borderColor = 'var(--border-soft)';
+          editInput.value = seg.sourceText;
+          const saveEditBtn = document.createElement('button');
+          saveEditBtn.type = 'button';
+          saveEditBtn.className = 'btn-accent px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer';
+          saveEditBtn.textContent = 'Save';
+          const applyEdit = async () => {
+            const updated = normalizeSpeechText(editInput.value);
+            if (!updated) return;
+            seg.sourceText = updated;
+            seg.altTranslation = '';
+            const sTx = (seg.detectedTx && seg.detectedTx !== 'auto' && seg.detectedTx !== 'hi-latn') ? seg.detectedTx : 'auto';
+            const r1 = await translateAndDetect(updated, sTx, getLang(seg.tgtCode).tx);
+            seg.targetText = r1.translated;
+            if (dualTargetToggle.checked && seg.tgt2Code) {
+              const r2 = await translateAndDetect(updated, sTx, getLang(seg.tgt2Code).tx);
+              seg.target2Text = r2.translated;
+            }
+            persistSession();
+            renderOutputs();
+            renderHistory();
+            showToast('Updated & re-translated');
+          };
+          saveEditBtn.addEventListener('click', applyEdit);
+          editInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyEdit(); });
+          editBtn.addEventListener('click', () => {
+            editBox.classList.toggle('hidden');
+            sLine.classList.toggle('hidden');
+            if (!editBox.classList.contains('hidden')) editInput.focus();
+          });
+          editBox.appendChild(editInput);
+          editBox.appendChild(saveEditBtn);
+
           card.appendChild(meta);
           card.appendChild(sLine);
+          card.appendChild(editBox);
           card.appendChild(tLine);
 
           if (seg.target2Text) {
@@ -1414,6 +1621,59 @@
             t2Line.style.color = 'var(--sec-text)';
             t2Line.textContent = seg.target2Text;
             card.appendChild(t2Line);
+          }
+
+          if (seg.altTranslation) {
+            const altDiv = document.createElement('div');
+            altDiv.className = 'mt-1 pt-1 border-t flex flex-wrap items-center justify-between gap-2 text-xs';
+            altDiv.style.borderColor = 'var(--border-soft)';
+            const altSpan = document.createElement('span');
+            altSpan.innerHTML = `<strong>2nd opinion:</strong> <span></span>`;
+            altSpan.querySelector('span').textContent = seg.altTranslation;
+            const useAltBtn = document.createElement('button');
+            useAltBtn.type = 'button';
+            useAltBtn.className = 'px-2 py-0.5 rounded detect-pill text-[10px] font-semibold cursor-pointer';
+            useAltBtn.textContent = 'Use this';
+            useAltBtn.addEventListener('click', () => {
+              seg.targetText = seg.altTranslation;
+              seg.altTranslation = '';
+              persistSession();
+              renderOutputs();
+              renderHistory();
+              showToast('Replaced with 2nd opinion');
+            });
+            altDiv.appendChild(altSpan);
+            altDiv.appendChild(useAltBtn);
+            card.appendChild(altDiv);
+          }
+
+          if (Array.isArray(seg.alternatives) && seg.alternatives.length > 1) {
+            const altRow = document.createElement('div');
+            altRow.className = 'flex flex-wrap items-center gap-1.5 mt-1 text-[10px]';
+            const lbl = document.createElement('span');
+            lbl.style.color = 'var(--text-muted)';
+            lbl.textContent = 'Heard options:';
+            altRow.appendChild(lbl);
+            seg.alternatives.slice(1).forEach(opt => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'px-2 py-0.5 rounded surface-card border cursor-pointer hover:opacity-85';
+              b.style.borderColor = 'var(--border-soft)';
+              b.textContent = `${opt.text}${opt.conf ? ` (${opt.conf}%)` : ''}`;
+              b.addEventListener('click', async () => {
+                seg.sourceText = opt.text;
+                seg.speechConf = opt.conf;
+                seg.altTranslation = '';
+                const r1 = await translateAndDetect(opt.text, 'auto', getLang(seg.tgtCode).tx);
+                seg.targetText = r1.translated;
+                persistSession();
+                renderOutputs();
+                renderHistory();
+                showToast('Switched to alternate transcript');
+              });
+              altRow.appendChild(b);
+            });
+            card.appendChild(altRow);
           }
 
           historyList.appendChild(card);
@@ -1612,6 +1872,7 @@
         recognition = new SpeechRecognition();
         recognition.continuous = true;
         recognition.interimResults = true;
+        recognition.maxAlternatives = 3;
 
         recognition.onstart = () => {
           isListening = true;
@@ -1622,10 +1883,19 @@
         recognition.onresult = (event) => {
           let newInterim = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0].transcript;
-            if (event.results[i].isFinal) {
+            const resItem = event.results[i];
+            const transcript = resItem[0].transcript;
+            if (resItem.isFinal) {
+              const alts = [];
+              for (let a = 0; a < resItem.length; a++) {
+                const cand = resItem[a];
+                if (cand && cand.transcript) {
+                  alts.push({ text: normalizeSpeechText(cand.transcript), conf: typeof cand.confidence === 'number' && cand.confidence > 0 ? Math.round(cand.confidence * 100) : null });
+                }
+              }
+              const bestConf = alts[0] ? alts[0].conf : null;
               interimSource = ''; interimTarget = ''; interimTarget2 = '';
-              addUtterance(transcript);
+              addUtterance(transcript, null, { conf: bestConf, alternatives: alts });
             } else {
               newInterim += transcript;
             }
@@ -1917,6 +2187,24 @@
       headphoneMonitorToggle.addEventListener('change', () => { applyAudioChainSettings(); showToast(headphoneMonitorToggle.checked ? 'Headphone monitor ON — use headphones' : 'Headphone monitor OFF'); });
       turboMsToggle.addEventListener('change', () => showToast(turboMsToggle.checked ? 'Turbo (90 ms) streaming enabled' : 'Balanced (280 ms) streaming enabled'));
       applyAudioChainSettings();
+
+      glossaryBtn.addEventListener('click', () => { renderGlossaryList(); glossaryModal.classList.remove('hidden'); glossaryModal.classList.add('flex'); });
+      closeGlossaryBtn.addEventListener('click', () => { glossaryModal.classList.add('hidden'); glossaryModal.classList.remove('flex'); });
+      glossaryModal.addEventListener('click', (e) => { if (e.target === glossaryModal) { glossaryModal.classList.add('hidden'); glossaryModal.classList.remove('flex'); } });
+      glossaryEnabledToggle.addEventListener('change', () => { glossaryEnabled = glossaryEnabledToggle.checked; saveGlossary(); showToast(glossaryEnabled ? 'Glossary auto-fix ON' : 'Glossary auto-fix OFF'); });
+      resetGlossaryBtn.addEventListener('click', () => { glossaryRules = DEFAULT_GLOSSARY.map(x => ({ ...x })); saveGlossary(); renderGlossaryList(); showToast('Default Sanskrit/Yoga glossary restored'); });
+      addGlossaryBtn.addEventListener('click', () => {
+        const fromVal = (glossaryFromInput.value || '').trim();
+        const toVal = (glossaryToInput.value || '').trim();
+        if (!fromVal || !toVal) { showToast('Enter both heard term and replacement'); return; }
+        glossaryRules.unshift({ from: fromVal, to: toVal });
+        glossaryFromInput.value = '';
+        glossaryToInput.value = '';
+        saveGlossary();
+        renderGlossaryList();
+        showToast(`Added: ${fromVal} → ${toVal}`);
+      });
+      loadGlossary();
 
       initSpeech();
       renderOutputs();
