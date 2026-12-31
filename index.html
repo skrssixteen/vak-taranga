@@ -328,12 +328,17 @@
           <span id="detectedLivePill" class="px-2.5 py-0.5 rounded-full font-semibold surface-card" style="color: var(--text-muted);">Waiting for speech or text...</span>
           <span id="detectedMethodLabel" class="text-[11px]" style="color: var(--text-muted);">Dual-layer (Unicode + AI + Hinglish)</span>
         </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="activeMicBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold btn-indigo" title="Active browser microphone recognition language">Mic: English (India)</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer" title="Automatically restart the live microphone on the detected language in ~60 ms">
             <input id="autoAdaptMicToggle" type="checkbox" class="accent-emerald-600 rounded" checked />
-            Auto-adapt mic
+            Fast auto-adapt
           </label>
           <button id="switchMicBtn" type="button" class="hidden px-2 py-0.5 rounded-md text-[11px] font-semibold detect-pill cursor-pointer hover:opacity-85">Lock mic</button>
+        </div>
+        <div class="w-full pt-1.5 mt-1 border-t flex flex-wrap items-center gap-1.5" style="border-color: var(--border-soft);">
+          <span class="text-[10px] font-bold uppercase tracking-wider mr-0.5" style="color: var(--text-muted);">Fast Mic:</span>
+          <div id="fastMicChips" class="flex flex-wrap gap-1"></div>
         </div>
       </div>
 
@@ -431,7 +436,7 @@
       <div class="surface-card panel-src rounded-2xl flex flex-col overflow-hidden min-h-[280px]">
         <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--amber-border); background-color: var(--amber-bg);">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Original Speech</span>
+            <span class="text-xs font-bold uppercase tracking-wider whitespace-nowrap" style="color: var(--text-muted);">Original Speech</span>
             <span id="srcLangBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md truncate" style="background-color: var(--accent-soft); color: var(--accent);">Auto-Detect</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -451,7 +456,7 @@
       <div class="surface-card panel-tgt1 rounded-2xl flex flex-col overflow-hidden min-h-[280px]">
         <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--sec-border); background-color: var(--sec-bg);">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--sec-text);">Translation 1</span>
+            <span class="text-xs font-bold uppercase tracking-wider whitespace-nowrap" style="color: var(--sec-text);">Translation 1</span>
             <span id="tgtLangBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md surface-card truncate">हिन्दी (Hindi)</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -482,7 +487,7 @@
       <div id="secondaryPanel" class="hidden surface-card panel-tgt2 rounded-2xl flex flex-col overflow-hidden min-h-[280px]">
         <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--detect-border); background-color: var(--detect-bg);">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--detect-text);">Translation 2</span>
+            <span class="text-xs font-bold uppercase tracking-wider whitespace-nowrap" style="color: var(--detect-text);">Translation 2</span>
             <span id="tgtLang2Badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md surface-card truncate">ಕನ್ನಡ (Kannada)</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -849,6 +854,8 @@
       const detectedLivePill = $('detectedLivePill');
       const detectedMethodLabel = $('detectedMethodLabel');
       const switchMicBtn = $('switchMicBtn');
+      const activeMicBadge = $('activeMicBadge');
+      const fastMicChips = $('fastMicChips');
       const fontDecBtn = $('fontDecBtn');
       const fontIncBtn = $('fontIncBtn');
       const fontSizeLabel = $('fontSizeLabel');
@@ -911,6 +918,9 @@
       let isListening = false;
       let shouldAutoRestart = false;
       let activeMicLocale = 'en-IN';
+      let lastMicSwitchAt = 0;
+      let isFastSwitchingMic = false;
+      const FAST_MIC_COOLDOWN_MS = 1800;
       let lastDetectedCode = null;
       let sessionStartTime = null;
       let timerInterval = null;
@@ -1095,10 +1105,25 @@
         }
 
         const words = clean.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
-        if (words.length >= 2) {
+        if (words.length >= 1) {
           const hits = words.filter(w => HINGLISH_MARKERS.has(w)).length;
-          if (hits >= 2 || (hits / words.length) >= 0.35) {
-            return { tx: 'hi-latn', label: 'Hinglish (Roman Hindi)', confidence: Math.min(95, 65 + hits * 8), method: 'Heuristic' };
+          const strongHinglish = /^(namaste|namaskar|dhanyavad|shukriya|kaise|kaisa|kaisi|kya|kyun|kahan|nahi|nahin|haan|accha|achha|theek|thik|bhai|yaar|samajh|boliye|suno|mera|meri|mere|hamara|aapka|bahut|kitna|kaun|kab|chalo|chal|karo|raha|rahi|rahe|hai|hain|tha|thi|hoon|hun)$/;
+          const extraHits = words.filter(w => strongHinglish.test(w)).length;
+          const totalHiHits = Math.max(hits, extraHits);
+          if (totalHiHits >= 2 || (words.length >= 2 && (totalHiHits / words.length) >= 0.35) || (words.length === 1 && /^(namaste|namaskar|dhanyavad|shukriya|accha|achha)$/.test(words[0]))) {
+            return { tx: 'hi-latn', label: 'Hinglish (Roman Hindi)', confidence: Math.min(96, 68 + totalHiHits * 9), method: 'Heuristic' };
+          }
+          const esHits = words.filter(w => /^(hola|gracias|buenos|buenas|dias|noches|como|estas|por|favor|quiero|puedo|donde|cuando|amigo|muchas|porque|estoy|muy|bien|todo|nada|pero|tambien)$/.test(w)).length;
+          if (esHits >= 2 || /^(hola|gracias)$/.test(words[0] || '')) {
+            return { tx: 'es', label: 'Español (Spanish)', confidence: Math.min(94, 72 + esHits * 8), method: 'Heuristic' };
+          }
+          const frHits = words.filter(w => /^(bonjour|bonsoir|merci|comment|allez|vous|salut|oui|non|avec|pour|dans|suis|est|sont|mais|tres|bien|beaucoup|parle|francais|maison|aujourd)$/.test(w)).length;
+          if (frHits >= 2 || /^(bonjour|bonsoir|merci)$/.test(words[0] || '')) {
+            return { tx: 'fr', label: 'Français (French)', confidence: Math.min(94, 72 + frHits * 8), method: 'Heuristic' };
+          }
+          const deHits = words.filter(w => /^(hallo|guten|danke|bitte|wie|geht|ich|bin|ist|sind|nicht|und|oder|aber|sehr|gut|spreche|deutsch|warum|wann|woher|schon)$/.test(w)).length;
+          if (deHits >= 2 || /^(hallo|guten|danke)$/.test(words[0] || '')) {
+            return { tx: 'de', label: 'Deutsch (German)', confidence: Math.min(94, 72 + deHits * 8), method: 'Heuristic' };
           }
         }
         return null;
@@ -1213,6 +1238,84 @@
         tgtLang2Badge.textContent = `${t2.native} (${t2.name})`;
       }
 
+      const FAST_MIC_PRESETS = [
+        { code: 'en-IN', short: 'EN', label: 'English (India)' },
+        { code: 'hi-IN', short: 'HI', label: 'हिन्दी (Hindi)' },
+        { code: 'sa-IN', short: 'SA', label: 'संस्कृतम्' },
+        { code: 'kn-IN', short: 'KN', label: 'ಕನ್ನಡ' },
+        { code: 'ta-IN', short: 'TA', label: 'தமிழ்' },
+        { code: 'te-IN', short: 'TE', label: 'తెలుగు' },
+        { code: 'bn-IN', short: 'BN', label: 'বাংলা' },
+        { code: 'mr-IN', short: 'MR', label: 'मराठी' },
+        { code: 'ml-IN', short: 'ML', label: 'മലയാളം' },
+        { code: 'gu-IN', short: 'GU', label: 'ગુજરાતી' },
+        { code: 'es-ES', short: 'ES', label: 'Español' },
+        { code: 'fr-FR', short: 'FR', label: 'Français' },
+        { code: 'ja-JP', short: 'JA', label: '日本語' },
+        { code: 'ar-SA', short: 'AR', label: 'العربية' }
+      ];
+
+      function updateActiveMicUI() {
+        const info = getLang(activeMicLocale);
+        if (activeMicBadge) {
+          activeMicBadge.textContent = `Mic: ${info ? info.name : activeMicLocale}`;
+        }
+        if (fastMicChips) {
+          fastMicChips.querySelectorAll('button').forEach(btn => {
+            const active = btn.dataset.code === activeMicLocale;
+            btn.className = active
+              ? 'px-2 py-0.5 rounded-md text-[10px] font-bold btn-accent cursor-pointer'
+              : 'px-2 py-0.5 rounded-md text-[10px] font-semibold surface-card hover:opacity-85 cursor-pointer';
+          });
+        }
+      }
+
+      function renderFastMicChips() {
+        if (!fastMicChips) return;
+        fastMicChips.innerHTML = '';
+        FAST_MIC_PRESETS.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.code = p.code;
+          btn.textContent = p.short;
+          btn.title = `Instant mic switch to ${p.label}`;
+          btn.addEventListener('click', () => {
+            sourceLangEl.value = p.code;
+            updateLanguageBadges();
+            fastSwitchMic(p.code, p.label, true);
+          });
+          fastMicChips.appendChild(btn);
+        });
+        updateActiveMicUI();
+      }
+
+      function fastSwitchMic(newLocale, label, force = false) {
+        if (!newLocale || !newLocale.includes('-')) return;
+        const now = Date.now();
+        if (activeMicLocale === newLocale && (!recognition || recognition.lang === newLocale)) {
+          updateActiveMicUI();
+          return;
+        }
+        if (!force && (now - lastMicSwitchAt) < FAST_MIC_COOLDOWN_MS) {
+          return;
+        }
+        activeMicLocale = newLocale;
+        lastMicSwitchAt = now;
+        updateActiveMicUI();
+        if (isListening && recognition && shouldAutoRestart) {
+          isFastSwitchingMic = true;
+          setStatus('busy', `Switching mic → ${label || newLocale}...`);
+          try {
+            recognition.stop();
+          } catch (e) {
+            isFastSwitchingMic = false;
+          }
+          showToast(`⚡ Mic fast-adapted → ${label || newLocale}`);
+        } else if (force) {
+          showToast(`Mic set → ${label || newLocale}`);
+        }
+      }
+
       function updateDetectedBanner(det) {
         if (!det) return;
         const confText = det.confidence ? ` · ${det.confidence}%` : '';
@@ -1229,8 +1332,8 @@
             switchMicBtn.classList.remove('hidden');
             switchMicBtn.textContent = `Lock mic: ${mapped.name}`;
             switchMicBtn.dataset.locale = mapped.code;
-            if (autoAdaptMicToggle.checked && activeMicLocale !== mapped.code) {
-              activeMicLocale = mapped.code;
+            if (autoAdaptMicToggle.checked && activeMicLocale !== mapped.code && (det.confidence || 0) >= 60) {
+              fastSwitchMic(mapped.code, mapped.native !== mapped.name ? `${mapped.native} (${mapped.name})` : mapped.name, false);
             }
           }
         }
@@ -2235,13 +2338,16 @@
         recognition.onend = () => {
           if (shouldAutoRestart) {
             clearTimeout(restartTimer);
+            const delayMs = isFastSwitchingMic ? 60 : 120;
+            isFastSwitchingMic = false;
             restartTimer = setTimeout(() => {
               if (!shouldAutoRestart) return;
               try {
                 recognition.lang = sourceLangEl.value === 'auto' ? activeMicLocale : sourceLangEl.value;
+                updateActiveMicUI();
                 recognition.start();
               } catch (e) {}
-            }, 150);
+            }, delayMs);
             return;
           }
           isListening = false; stopWaveform();
@@ -2300,7 +2406,12 @@
 
       sourceLangEl.addEventListener('change', () => {
         persistSession(); updateLanguageBadges();
-        if (sourceLangEl.value !== 'auto') activeMicLocale = sourceLangEl.value;
+        if (sourceLangEl.value !== 'auto') {
+          const picked = getLang(sourceLangEl.value);
+          fastSwitchMic(sourceLangEl.value, picked ? picked.name : sourceLangEl.value, true);
+        } else {
+          updateActiveMicUI();
+        }
         if (isListening && recognition) try { recognition.stop(); } catch (e) {}
       });
 
@@ -2471,6 +2582,7 @@
 
       // Boot
       populateLanguages();
+      renderFastMicChips();
       restoreSession();
       updateLanguageBadges();
       drawIdleWave();
