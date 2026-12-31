@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="VākTaraṅga" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <meta name="description" content="VākTaraṅga (वाक्तरङ्ग) — World-class live speech transcription, dual-layer automatic language detection, multi-target simultaneous translation, smart lecture notes, and SRT/VTT/Markdown export." />
   <meta name="theme-color" content="#b45309" />
   <title>VākTaraṅga (वाक्तरङ्ग) — Live Speech &amp; Multi-Language Bridge</title>
@@ -174,6 +180,17 @@
     }
     html.dark main .surface-card:hover {
       box-shadow: 0 20px 48px -16px rgba(245, 158, 11, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+      header .flex.items-center.gap-2 { flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; }
+      select, input, button { min-height: 36px; }
+    }
+    #mobileActionBar {
+      padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+      background-color: color-mix(in srgb, var(--bg-card) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
   </style>
 </head>
@@ -583,6 +600,17 @@
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg text-white" style="background-color: #1e293b;"></div>
+
+  <!-- Sticky Mobile Thumb Bar (shown on phones only) -->
+  <nav id="mobileActionBar" class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-3 pt-2.5 flex items-center justify-around gap-2 shadow-lg" style="border-color: var(--border-soft);" aria-label="Mobile quick actions">
+    <button id="mobileMicBtn" type="button" class="btn-accent flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      <span>Speak</span>
+    </button>
+    <button id="mobileConvoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold detect-pill cursor-pointer">2-Way</button>
+    <button id="mobileSwapBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold surface-muted cursor-pointer">⇄</button>
+    <button id="mobilePresenterBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold surface-muted cursor-pointer">Full</button>
+  </nav>
 
   <!-- Footer -->
   <footer class="border-t py-4 px-4 text-center text-xs" style="border-color: var(--border-soft); color: var(--text-muted);">
@@ -2720,6 +2748,21 @@
           showToast(`Imported & translated ${lines.length} lines!`);
         });
       })();
+
+      // Mobile sticky thumb bar wiring
+      const mobileMicBtn = $('mobileMicBtn');
+      const mobileConvoBtn = $('mobileConvoBtn');
+      const mobileSwapBtn = $('mobileSwapBtn');
+      const mobilePresenterBtn = $('mobilePresenterBtn');
+      if (mobileMicBtn) mobileMicBtn.addEventListener('click', toggleListening);
+      if (mobileConvoBtn) mobileConvoBtn.addEventListener('click', () => { const b = $('convoModeBtn'); if (b) b.click(); });
+      if (mobileSwapBtn) mobileSwapBtn.addEventListener('click', () => swapLangsBtn.click());
+      if (mobilePresenterBtn) mobilePresenterBtn.addEventListener('click', () => teleprompterBtn.click());
+
+      // Register PWA Service Worker (works on HTTPS / GitHub Pages, silently skipped elsewhere)
+      if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.includes('googleusercontent')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
 
       initSpeech();
       renderOutputs();
