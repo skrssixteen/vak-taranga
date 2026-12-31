@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VāṇīSetu (वाणीसेतु) — Live speech-to-text transcription and real-time translation in 40+ Indian and world languages, right in your browser." />
+  <meta name="theme-color" content="#b45309" />
+  <title>VāṇīSetu (वाणीसेतु) — Live Speech Transcription &amp; Translation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-page: #faf7f2;
+      --bg-card: #ffffff;
+      --bg-muted: #f3ede2;
+      --border-soft: #e6dccb;
+      --text-main: #1f2430;
+      --text-muted: #5f6675;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --accent-indigo: #1e3a5f;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+
+    html.dark {
+      --bg-page: #0f131b;
+      --bg-card: #161c27;
+      --bg-muted: #1e2636;
+      --border-soft: #2b3548;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-indigo: #60a5fa;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-serif-display {
+      font-family: 'Noto Serif', 'Noto Sans Devanagari', Georgia, serif;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .surface-muted {
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .recording-pulse {
+      animation: pulseRing 1.6s infinite;
+    }
+
+    .transcript-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .transcript-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .transcript-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #teleprompterOverlay.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 88%, transparent); border-color: var(--border-soft);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Custom VāṇīSetu Emblem -->
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="48" height="48" rx="12" fill="var(--accent-soft)" />
+          <path d="M9 32C14 23 34 23 39 32" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+          <path d="M13 36H35" stroke="var(--accent-indigo)" stroke-width="2.5" stroke-linecap="round" />
+          <rect x="21.5" y="11" width="5" height="11" rx="2.5" fill="var(--accent)" />
+          <path d="M16.5 16.5C16.5 19.5 19.8 22 24 22C28.2 22 31.5 19.5 31.5 16.5" stroke="var(--accent-indigo)" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="14" cy="24" r="1.8" fill="var(--accent)" />
+          <circle cx="34" cy="24" r="1.8" fill="var(--accent)" />
+        </svg>
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-2">
+            <h1 class="font-serif-display text-lg sm:text-xl font-bold tracking-tight truncate">VāṇīSetu</h1>
+            <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाणीसेतु</span>
+          </div>
+          <p class="text-[11px] truncate" style="color: var(--text-muted);">Live Speech &amp; Language Bridge</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="demoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition cursor-pointer">
+          Try Sample
+        </button>
+        <button id="teleprompterBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition hidden sm:inline-flex items-center gap-1.5 cursor-pointer" title="Presenter / Classroom Fullscreen View">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          Presenter
+        </button>
+        <button id="themeToggle" type="button" class="p-2 rounded-lg surface-muted hover:opacity-90 transition cursor-pointer" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="sunIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="moonIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-5">
+
+    <!-- Browser Compatibility Banner (shown only if unsupported) -->
+    <div id="compatBanner" class="hidden rounded-xl p-3.5 text-sm border" style="background-color: var(--accent-soft); border-color: var(--accent); color: var(--text-main);">
+      <strong>Microphone speech recognition is not supported in this browser.</strong> You can still type or paste text below to translate live into any language. For live voice capture, open VāṇīSetu in Google Chrome, Microsoft Edge, or Safari.
+    </div>
+
+    <!-- Language & Control Bar -->
+    <section class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
+        <!-- Source Language -->
+        <div class="flex flex-col gap-1.5">
+          <label for="sourceLang" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Speaking Language (Source)</label>
+          <select id="sourceLang" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none surface-muted focus:ring-2 focus:ring-amber-500/40"></select>
+        </div>
+
+        <!-- Swap Button -->
+        <button id="swapLangsBtn" type="button" class="self-center md:self-end md:mb-0.5 p-2.5 rounded-xl surface-muted hover:opacity-80 transition cursor-pointer flex items-center justify-center" title="Swap source and target languages" aria-label="Swap languages">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+        </button>
+
+        <!-- Target Language -->
+        <div class="flex flex-col gap-1.5">
+          <label for="targetLang" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Convert &amp; Write Into (Target)</label>
+          <select id="targetLang" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none surface-muted focus:ring-2 focus:ring-amber-500/40"></select>
+        </div>
+      </div>
+
+      <!-- Primary Action Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="micBtn" type="button" class="btn-accent px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition cursor-pointer shadow-sm">
+            <svg id="micIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span id="micBtnLabel">Start Live Speech</span>
+          </button>
+
+          <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium surface-muted">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="statusText">Ready</span>
+          </div>
+
+          <canvas id="waveCanvas" width="120" height="32" class="hidden sm:block rounded-lg surface-muted px-1" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg surface-muted cursor-pointer">
+            <input id="autoSpeakToggle" type="checkbox" class="accent-amber-600 rounded" />
+            Auto-speak
+          </label>
+
+          <div class="inline-flex items-center rounded-lg surface-muted overflow-hidden text-xs font-medium">
+            <button id="fontDecBtn" type="button" class="px-2.5 py-1.5 hover:opacity-75 cursor-pointer" title="Decrease font size">A-</button>
+            <span class="px-1.5 text-[11px]" style="color: var(--text-muted);" id="fontSizeLabel">18px</span>
+            <button id="fontIncBtn" type="button" class="px-2.5 py-1.5 hover:opacity-75 cursor-pointer" title="Increase font size">A+</button>
+          </div>
+
+          <button id="clearBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-80 transition cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Target Chips -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t" style="border-color: var(--border-soft);">
+        <span class="text-[11px] font-medium mr-1" style="color: var(--text-muted);">Quick convert:</span>
+        <div id="quickChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Dual Live Transcript & Translation Panels -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+      <!-- Source Transcript Panel -->
+      <div class="surface-card rounded-2xl flex flex-col overflow-hidden shadow-sm min-h-[290px]">
+        <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border-soft); background-color: color-mix(in srgb, var(--bg-muted) 55%, transparent);">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Original Speech</span>
+            <span id="srcLangBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md truncate" style="background-color: var(--accent-soft); color: var(--accent);">English (India)</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="srcWordCount" class="text-[11px]" style="color: var(--text-muted);">0 words</span>
+            <button id="copySrcBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-medium surface-muted hover:opacity-80 cursor-pointer">Copy</button>
+          </div>
+        </div>
+        <div id="sourceOutput" class="transcript-scroll flex-1 p-4 sm:p-5 overflow-y-auto leading-relaxed whitespace-pre-wrap" style="font-size: 18px;">
+          <span id="sourcePlaceholder" class="opacity-50 text-base">Tap <strong>Start Live Speech</strong> and speak in any language, or click <strong>Try Sample</strong> above to watch VāṇīSetu transcribe and translate in real time.</span>
+        </div>
+        <div class="px-4 py-2.5 border-t flex items-center gap-2" style="border-color: var(--border-soft);">
+          <input id="manualInput" type="text" placeholder="Or type / paste any sentence here and press Enter..." class="flex-1 text-sm bg-transparent outline-none" />
+          <button id="translateManualBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold btn-accent cursor-pointer shrink-0">Translate</button>
+        </div>
+      </div>
+
+      <!-- Translated Output Panel -->
+      <div class="surface-card rounded-2xl flex flex-col overflow-hidden shadow-sm min-h-[290px]">
+        <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border-soft); background-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">Live Translation</span>
+            <span id="tgtLangBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md surface-card truncate">हिन्दी (Hindi)</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="speakTgtBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-medium surface-card hover:opacity-80 cursor-pointer flex items-center gap-1" title="Read translation aloud">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              Speak
+            </button>
+            <button id="copyTgtBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-medium surface-card hover:opacity-80 cursor-pointer">Copy</button>
+          </div>
+        </div>
+        <div id="targetOutput" class="transcript-scroll flex-1 p-4 sm:p-5 overflow-y-auto leading-relaxed whitespace-pre-wrap" style="font-size: 18px;">
+          <span id="targetPlaceholder" class="opacity-50 text-base">Your live translated script will appear here automatically as you speak.</span>
+        </div>
+        <div class="px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted);">
+          <span id="engineStatus">Translation engine: Ready (free public bridge)</span>
+          <div class="flex items-center gap-2">
+            <button id="copyBilingualBtn" type="button" class="underline hover:opacity-80 cursor-pointer">Copy Bilingual</button>
+            <button id="downloadTxtBtn" type="button" class="underline hover:opacity-80 cursor-pointer">.TXT</button>
+            <button id="downloadSrtBtn" type="button" class="underline hover:opacity-80 cursor-pointer">.SRT Subtitles</button>
+            <button id="downloadJsonBtn" type="button" class="underline hover:opacity-80 cursor-pointer">.JSON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timestamped Utterance History -->
+    <section class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold tracking-tight flex items-center gap-2">
+          Timestamped Speech Log
+          <span id="segmentCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full surface-muted">0 lines</span>
+        </h2>
+        <span class="text-xs" style="color: var(--text-muted);">Auto-saved in this session · Export as .SRT for videos</span>
+      </div>
+      <div id="historyList" class="flex flex-col gap-2 max-h-60 overflow-y-auto transcript-scroll">
+        <p id="historyEmpty" class="text-xs py-4 text-center" style="color: var(--text-muted);">No finalized utterances yet. Each pause in your speech creates a timestamped bilingual card.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Presenter / Teleprompter Fullscreen Overlay -->
+  <div id="teleprompterOverlay" class="hidden fixed inset-0 z-50 flex-col justify-between p-6 sm:p-10" style="background-color: #0b0f17; color: #f8fafc;">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="font-serif-display text-lg font-bold text-amber-400">VāṇīSetu</span>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-white/10" id="presenterPairLabel">en-IN → hi</span>
+      </div>
+      <button id="closeTeleprompterBtn" type="button" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium cursor-pointer">
+        Exit Presenter (Esc)
+      </button>
+    </div>
+    <div class="my-auto max-w-5xl w-full mx-auto flex flex-col gap-6 text-center">
+      <p id="presenterSrc" class="text-xl sm:text-3xl text-slate-300 leading-relaxed min-h-[3rem]"></p>
+      <p id="presenterTgt" class="text-3xl sm:text-5xl font-semibold text-amber-300 leading-snug min-h-[4rem]"></p>
+    </div>
+    <div class="flex items-center justify-center gap-3">
+      <button id="presenterMicBtn" type="button" class="btn-accent px-6 py-3 rounded-full text-sm font-semibold cursor-pointer">Start Live Speech</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg text-white" style="background-color: #1e293b;"></div>
+
+  <!-- Footer -->
+  <footer class="border-t py-4 px-4 text-center text-xs" style="border-color: var(--border-soft); color: var(--text-muted);">
+    <strong>VāṇīSetu (वाणीसेतु)</strong> — Free &amp; Open Live Speech Bridge · Built by <strong>Shubham Kumar Singh</strong> · Assistant Professor, S-VYASA Deemed to be University
+  </footer>
+
+  <script>
+    (() => {
+      // Curated list of Indian & World languages with BCP-47 speech codes + translation codes
+      const LANGUAGES = [
+        { code: 'hi-IN', tx: 'hi', name: 'Hindi', native: 'हिन्दी', region: 'India', quick: true },
+        { code: 'en-IN', tx: 'en', name: 'English (India)', native: 'English', region: 'India', quick: true },
+        { code: 'kn-IN', tx: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', region: 'India', quick: true },
+        { code: 'ta-IN', tx: 'ta', name: 'Tamil', native: 'தமிழ்', region: 'India', quick: true },
+        { code: 'te-IN', tx: 'te', name: 'Telugu', native: 'తెలుగు', region: 'India', quick: true },
+        { code: 'sa-IN', tx: 'sa', name: 'Sanskrit', native: 'संस्कृतम्', region: 'India', quick: true },
+        { code: 'bn-IN', tx: 'bn', name: 'Bengali', native: 'বাংলা', region: 'India', quick: true },
+        { code: 'mr-IN', tx: 'mr', name: 'Marathi', native: 'मराठी', region: 'India' },
+        { code: 'gu-IN', tx: 'gu', name: 'Gujarati', native: 'ગુજરાતી', region: 'India' },
+        { code: 'ml-IN', tx: 'ml', name: 'Malayalam', native: 'മലയാളം', region: 'India' },
+        { code: 'pa-IN', tx: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', region: 'India' },
+        { code: 'or-IN', tx: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ', region: 'India' },
+        { code: 'as-IN', tx: 'as', name: 'Assamese', native: 'অসমীয়া', region: 'India' },
+        { code: 'ur-IN', tx: 'ur', name: 'Urdu', native: 'اردو', region: 'India' },
+        { code: 'ne-NP', tx: 'ne', name: 'Nepali', native: 'नेपाली', region: 'South Asia' },
+        { code: 'si-LK', tx: 'si', name: 'Sinhala', native: 'සිංහල', region: 'South Asia' },
+        { code: 'en-US', tx: 'en', name: 'English (US)', native: 'English (US)', region: 'Global' },
+        { code: 'en-GB', tx: 'en', name: 'English (UK)', native: 'English (UK)', region: 'Global' },
+        { code: 'es-ES', tx: 'es', name: 'Spanish', native: 'Español', region: 'Global', quick: true },
+        { code: 'fr-FR', tx: 'fr', name: 'French', native: 'Français', region: 'Global', quick: true },
+        { code: 'de-DE', tx: 'de', name: 'German', native: 'Deutsch', region: 'Global' },
+        { code: 'ja-JP', tx: 'ja', name: 'Japanese', native: '日本語', region: 'Global', quick: true },
+        { code: 'zh-CN', tx: 'zh-CN', name: 'Chinese (Simplified)', native: '中文 (简体)', region: 'Global' },
+        { code: 'ko-KR', tx: 'ko', name: 'Korean', native: '한국어', region: 'Global' },
+        { code: 'ar-SA', tx: 'ar', name: 'Arabic', native: 'العربية', region: 'Global' },
+        { code: 'ru-RU', tx: 'ru', name: 'Russian', native: 'Русский', region: 'Global' },
+        { code: 'pt-BR', tx: 'pt', name: 'Portuguese', native: 'Português', region: 'Global' },
+        { code: 'it-IT', tx: 'it', name: 'Italian', native: 'Italiano', region: 'Global' },
+        { code: 'nl-NL', tx: 'nl', name: 'Dutch', native: 'Nederlands', region: 'Global' },
+        { code: 'tr-TR', tx: 'tr', name: 'Turkish', native: 'Türkçe', region: 'Global' },
+        { code: 'th-TH', tx: 'th', name: 'Thai', native: 'ไทย', region: 'Global' },
+        { code: 'vi-VN', tx: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', region: 'Global' },
+        { code: 'id-ID', tx: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', region: 'Global' },
+        { code: 'fa-IR', tx: 'fa', name: 'Persian', native: 'فارسی', region: 'Global' },
+        { code: 'he-IL', tx: 'he', name: 'Hebrew', native: 'עברית', region: 'Global' },
+        { code: 'sw-KE', tx: 'sw', name: 'Swahili', native: 'Kiswahili', region: 'Global' },
+        { code: 'pl-PL', tx: 'pl', name: 'Polish', native: 'Polski', region: 'Global' },
+        { code: 'uk-UA', tx: 'uk', name: 'Ukrainian', native: 'Українська', region: 'Global' },
+        { code: 'el-GR', tx: 'el', name: 'Greek', native: 'Ελληνικά', region: 'Global' },
+        { code: 'sv-SE', tx: 'sv', name: 'Swedish', native: 'Svenska', region: 'Global' }
+      ];
+
+      const SAMPLE_SPEECHES = [
+        { src: 'en-IN', text: 'Welcome to VāṇīSetu. Today we are exploring how yoga unites breath, body, and awareness in everyday life.' },
+        { src: 'hi-IN', text: 'वाणीसेतु में आपका स्वागत है। यह उपकरण आपकी किसी भी भाषा की आवाज़ को तुरंत लिखता है और अनुवाद करता है।' },
+        { src: 'sa-IN', text: 'योगश्चित्तवृत्तिनिरोधः। तदा द्रष्टुः स्वरूपेऽवस्थानम्।' },
+        { src: 'kn-IN', text: 'ವಾಣಿಸೇತುಗೆ ಸ್ವಾಗತ. ನೀವು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿದರೂ ಇದು ನೇರವಾಗಿ ಬರೆಯುತ್ತದೆ ಮತ್ತು ಅನುವಾದಿಸುತ್ತದೆ.' }
+      ];
+
+      // DOM refs
+      const sourceLangEl = document.getElementById('sourceLang');
+      const targetLangEl = document.getElementById('targetLang');
+      const swapLangsBtn = document.getElementById('swapLangsBtn');
+      const micBtn = document.getElementById('micBtn');
+      const micBtnLabel = document.getElementById('micBtnLabel');
+      const presenterMicBtn = document.getElementById('presenterMicBtn');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const compatBanner = document.getElementById('compatBanner');
+      const sourceOutput = document.getElementById('sourceOutput');
+      const targetOutput = document.getElementById('targetOutput');
+      const srcLangBadge = document.getElementById('srcLangBadge');
+      const tgtLangBadge = document.getElementById('tgtLangBadge');
+      const srcWordCount = document.getElementById('srcWordCount');
+      const historyList = document.getElementById('historyList');
+      const historyEmpty = document.getElementById('historyEmpty');
+      const segmentCountBadge = document.getElementById('segmentCountBadge');
+      const manualInput = document.getElementById('manualInput');
+      const translateManualBtn = document.getElementById('translateManualBtn');
+      const engineStatus = document.getElementById('engineStatus');
+      const quickChips = document.getElementById('quickChips');
+      const demoBtn = document.getElementById('demoBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const autoSpeakToggle = document.getElementById('autoSpeakToggle');
+      const fontDecBtn = document.getElementById('fontDecBtn');
+      const fontIncBtn = document.getElementById('fontIncBtn');
+      const fontSizeLabel = document.getElementById('fontSizeLabel');
+      const themeToggle = document.getElementById('themeToggle');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const copySrcBtn = document.getElementById('copySrcBtn');
+      const copyTgtBtn = document.getElementById('copyTgtBtn');
+      const copyBilingualBtn = document.getElementById('copyBilingualBtn');
+      const speakTgtBtn = document.getElementById('speakTgtBtn');
+      const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+      const downloadSrtBtn = document.getElementById('downloadSrtBtn');
+      const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+      const teleprompterBtn = document.getElementById('teleprompterBtn');
+      const teleprompterOverlay = document.getElementById('teleprompterOverlay');
+      const closeTeleprompterBtn = document.getElementById('closeTeleprompterBtn');
+      const presenterSrc = document.getElementById('presenterSrc');
+      const presenterTgt = document.getElementById('presenterTgt');
+      const presenterPairLabel = document.getElementById('presenterPairLabel');
+      const waveCanvas = document.getElementById('waveCanvas');
+      const toastEl = document.getElementById('toast');
+
+      // State
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListening = false;
+      let shouldAutoRestart = false;
+      let sessionStartTime = null;
+      let segments = []; // { id, startSec, endSec, timestamp, sourceText, targetText, srcCode, tgtCode }
+      let interimSource = '';
+      let interimTarget = '';
+      let interimTimer = null;
+      let fontSize = 18;
+      let sampleIdx = 0;
+      let toastTimer = null;
+      let audioCtx = null;
+      let analyser = null;
+      let mediaStream = null;
+      let waveRaf = null;
+      const waveCtx = waveCanvas.getContext('2d');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      function getLang(code) {
+        return LANGUAGES.find(l => l.code === code) || LANGUAGES[0];
+      }
+
+      function populateLanguages() {
+        const indiaGroup = (label) => {
+          const og = document.createElement('optgroup');
+          og.label = label;
+          return og;
+        };
+
+        const fillSelect = (el, defaultCode) => {
+          el.innerHTML = '';
+          const gIndia = indiaGroup('Indian & South Asian Languages');
+          const gGlobal = indiaGroup('World Languages');
+          LANGUAGES.forEach(lang => {
+            const opt = document.createElement('option');
+            opt.value = lang.code;
+            opt.textContent = `${lang.native} — ${lang.name}`;
+            if (lang.region === 'India' || lang.region === 'South Asia') {
+              gIndia.appendChild(opt);
+            } else {
+              gGlobal.appendChild(opt);
+            }
+          });
+          el.appendChild(gIndia);
+          el.appendChild(gGlobal);
+          el.value = defaultCode;
+        };
+
+        let savedSrc = 'en-IN';
+        let savedTgt = 'hi-IN';
+        try {
+          savedSrc = localStorage.getItem('vanisetu_src') || 'en-IN';
+          savedTgt = localStorage.getItem('vanisetu_tgt') || 'hi-IN';
+        } catch (e) {}
+
+        fillSelect(sourceLangEl, savedSrc);
+        fillSelect(targetLangEl, savedTgt);
+        renderQuickChips();
+        updateLanguageBadges();
+      }
+
+      function renderQuickChips() {
+        quickChips.innerHTML = '';
+        LANGUAGES.filter(l => l.quick).forEach(lang => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = targetLangEl.value === lang.code;
+          btn.className = `px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${
+            isActive ? 'btn-accent' : 'surface-muted hover:opacity-80'
+          }`;
+          btn.textContent = lang.native;
+          btn.title = `Convert live into ${lang.name}`;
+          btn.addEventListener('click', () => {
+            targetLangEl.value = lang.code;
+            saveLangPrefs();
+            updateLanguageBadges();
+            renderQuickChips();
+            retranslateExisting();
+          });
+          quickChips.appendChild(btn);
+        });
+      }
+
+      function saveLangPrefs() {
+        try {
+          localStorage.setItem('vanisetu_src', sourceLangEl.value);
+          localStorage.setItem('vanisetu_tgt', targetLangEl.value);
+        } catch (e) {}
+      }
+
+      function updateLanguageBadges() {
+        const s = getLang(sourceLangEl.value);
+        const t = getLang(targetLangEl.value);
+        srcLangBadge.textContent = `${s.name}`;
+        tgtLangBadge.textContent = `${t.native} (${t.name})`;
+        presenterPairLabel.textContent = `${s.name} → ${t.name}`;
+      }
+
+      function setStatus(state, text) {
+        statusText.textContent = text;
+        statusDot.className = 'w-2 h-2 rounded-full';
+        if (state === 'live') {
+          statusDot.classList.add('bg-red-500');
+          micBtn.classList.add('recording-pulse');
+          micBtnLabel.textContent = 'Stop Listening';
+          presenterMicBtn.textContent = 'Stop Listening';
+        } else if (state === 'busy') {
+          statusDot.classList.add('bg-amber-500');
+        } else if (state === 'error') {
+          statusDot.classList.add('bg-rose-600');
+          micBtn.classList.remove('recording-pulse');
+          micBtnLabel.textContent = 'Start Live Speech';
+          presenterMicBtn.textContent = 'Start Live Speech';
+        } else {
+          statusDot.classList.add('bg-emerald-500');
+          micBtn.classList.remove('recording-pulse');
+          micBtnLabel.textContent = 'Start Live Speech';
+          presenterMicBtn.textContent = 'Start Live Speech';
+        }
+      }
+
+      // Free public translation bridge: Google GTX endpoint -> MyMemory fallback
+      async function translateText(text, srcTx, tgtTx) {
+        const clean = (text || '').trim();
+        if (!clean) return '';
+        if (srcTx === tgtTx) return clean;
+
+        // Primary: translate.googleapis.com (CORS-friendly, supports Indian & world languages including Sanskrit)
+        try {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(srcTx)}&tl=${encodeURIComponent(tgtTx)}&dt=t&q=${encodeURIComponent(clean)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && Array.isArray(data[0])) {
+              const joined = data[0].map(part => (part && part[0]) ? part[0] : '').join('');
+              if (joined) {
+                engineStatus.textContent = 'Translation engine: Live (primary bridge)';
+                return joined;
+              }
+            }
+          }
+        } catch (err) {
+          // Fall through to MyMemory
+        }
+
+        // Secondary fallback: MyMemory public API
+        try {
+          const sl = srcTx === 'auto' ? 'en' : srcTx;
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(sl)}|${encodeURIComponent(tgtTx)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.responseData && data.responseData.translatedText) {
+              engineStatus.textContent = 'Translation engine: Live (MyMemory fallback)';
+              return data.responseData.translatedText;
+            }
+          }
+        } catch (err) {
+          engineStatus.textContent = 'Translation engine: Offline / network blocked';
+        }
+
+        return clean;
+      }
+
+      function formatClock(dateObj) {
+        return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function formatSrtTime(totalSec) {
+        const s = Math.max(0, totalSec);
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(Math.floor(s % 60)).padStart(2, '0');
+        const ms = String(Math.floor((s - Math.floor(s)) * 1000)).padStart(3, '0');
+        return `${hh}:${mm}:${ss},${ms}`;
+      }
+
+      function speakText(text, langCode) {
+        if (!('speechSynthesis' in window) || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = langCode;
+          utter.rate = 0.96;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      async function addUtterance(text, forcedSrcCode = null) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        if (!sessionStartTime) sessionStartTime = Date.now();
+        const elapsed = (Date.now() - sessionStartTime) / 1000;
+        const srcCode = forcedSrcCode || sourceLangEl.value;
+        const tgtCode = targetLangEl.value;
+        const srcTx = getLang(srcCode).tx;
+        const tgtTx = getLang(tgtCode).tx;
+
+        const seg = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          startSec: Math.max(0, elapsed - 3),
+          endSec: elapsed + 0.5,
+          timestamp: formatClock(new Date()),
+          sourceText: clean,
+          targetText: 'Translating...',
+          srcCode,
+          tgtCode
+        };
+        segments.push(seg);
+        renderOutputs();
+        renderHistory();
+
+        setStatus('busy', 'Translating...');
+        const translated = await translateText(clean, srcTx, tgtTx);
+        seg.targetText = translated;
+        renderOutputs();
+        renderHistory();
+        if (isListening) {
+          setStatus('live', 'Listening live...');
+        } else {
+          setStatus('ready', 'Ready');
+        }
+
+        if (autoSpeakToggle.checked && translated) {
+          speakText(translated, tgtCode);
+        }
+      }
+
+      async function retranslateExisting() {
+        if (segments.length === 0) return;
+        const tgtCode = targetLangEl.value;
+        const tgtTx = getLang(tgtCode).tx;
+        setStatus('busy', 'Updating translation...');
+        for (const seg of segments) {
+          const srcTx = getLang(seg.srcCode).tx;
+          seg.tgtCode = tgtCode;
+          seg.targetText = await translateText(seg.sourceText, srcTx, tgtTx);
+        }
+        renderOutputs();
+        renderHistory();
+        setStatus(isListening ? 'live' : 'ready', isListening ? 'Listening live...' : 'Ready');
+        showToast(`Converted to ${getLang(tgtCode).name}`);
+      }
+
+      function renderOutputs() {
+        const finalSrc = segments.map(s => s.sourceText).join('\n');
+        const finalTgt = segments.map(s => s.targetText).join('\n');
+
+        if (!finalSrc && !interimSource) {
+          sourceOutput.innerHTML = `<span class="opacity-50 text-base">Tap <strong>Start Live Speech</strong> and speak in any language, or click <strong>Try Sample</strong> above to watch VāṇīSetu transcribe and translate in real time.</span>`;
+          targetOutput.innerHTML = `<span class="opacity-50 text-base">Your live translated script will appear here automatically as you speak.</span>`;
+          srcWordCount.textContent = '0 words';
+          presenterSrc.textContent = 'Ready for live speech...';
+          presenterTgt.textContent = 'वाणीसेतु — VāṇīSetu';
+          return;
+        }
+
+        sourceOutput.innerHTML = '';
+        if (finalSrc) {
+          const p = document.createElement('span');
+          p.textContent = finalSrc + (interimSource ? '\n' : '');
+          sourceOutput.appendChild(p);
+        }
+        if (interimSource) {
+          const sp = document.createElement('span');
+          sp.className = 'opacity-55 italic';
+          sp.textContent = interimSource;
+          sourceOutput.appendChild(sp);
+        }
+
+        targetOutput.innerHTML = '';
+        if (finalTgt) {
+          const p = document.createElement('span');
+          p.textContent = finalTgt + (interimTarget ? '\n' : '');
+          targetOutput.appendChild(p);
+        }
+        if (interimTarget) {
+          const sp = document.createElement('span');
+          sp.className = 'opacity-60 italic';
+          sp.textContent = interimTarget;
+          targetOutput.appendChild(sp);
+        }
+
+        sourceOutput.scrollTop = sourceOutput.scrollHeight;
+        targetOutput.scrollTop = targetOutput.scrollHeight;
+
+        const combinedWords = (finalSrc + ' ' + interimSource).trim().split(/\s+/).filter(Boolean).length;
+        srcWordCount.textContent = `${combinedWords} word${combinedWords === 1 ? '' : 's'}`;
+
+        // Presenter view shows latest utterance or interim
+        const lastSeg = segments[segments.length - 1];
+        presenterSrc.textContent = interimSource || (lastSeg ? lastSeg.sourceText : '');
+        presenterTgt.textContent = interimTarget || (lastSeg ? lastSeg.targetText : '');
+      }
+
+      function renderHistory() {
+        segmentCountBadge.textContent = `${segments.length} line${segments.length === 1 ? '' : 's'}`;
+        if (segments.length === 0) {
+          historyList.innerHTML = `<p id="historyEmpty" class="text-xs py-4 text-center" style="color: var(--text-muted);">No finalized utterances yet. Each pause in your speech creates a timestamped bilingual card.</p>`;
+          return;
+        }
+        historyList.innerHTML = '';
+        segments.slice().reverse().forEach((seg) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl p-3 surface-muted flex flex-col gap-1';
+          const meta = document.createElement('div');
+          meta.className = 'flex items-center justify-between text-[11px]';
+          meta.style.color = 'var(--text-muted)';
+          meta.innerHTML = `<span>${seg.timestamp} · ${getLang(seg.srcCode).name} → ${getLang(seg.tgtCode).name}</span>`;
+
+          const sLine = document.createElement('div');
+          sLine.className = 'text-sm';
+          sLine.textContent = seg.sourceText;
+
+          const tLine = document.createElement('div');
+          tLine.className = 'text-sm font-semibold';
+          tLine.style.color = 'var(--accent)';
+          tLine.textContent = seg.targetText;
+
+          card.appendChild(meta);
+          card.appendChild(sLine);
+          card.appendChild(tLine);
+          historyList.appendChild(card);
+        });
+      }
+
+      // Waveform visualizer
+      async function startWaveform() {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaStreamSource(mediaStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          source.connect(analyser);
+          const buffer = new Uint8Array(analyser.frequencyBinCount);
+
+          const draw = () => {
+            if (!isListening) return;
+            waveRaf = requestAnimationFrame(draw);
+            analyser.getByteFrequencyData(buffer);
+            waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+            const barW = 3;
+            const gap = 2;
+            const count = Math.floor(waveCanvas.width / (barW + gap));
+            for (let i = 0; i < count; i++) {
+              const v = buffer[i % buffer.length] / 255;
+              const h = Math.max(3, v * (waveCanvas.height - 6));
+              waveCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b45309';
+              waveCtx.fillRect(i * (barW + gap), (waveCanvas.height - h) / 2, barW, h);
+            }
+          };
+          draw();
+        } catch (e) {
+          // Fallback gentle pulse if mic stream unavailable for canvas
+          drawIdleWave();
+        }
+      }
+
+      function drawIdleWave() {
+        waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+        const barW = 3;
+        const gap = 2;
+        const count = Math.floor(waveCanvas.width / (barW + gap));
+        for (let i = 0; i < count; i++) {
+          waveCtx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+          waveCtx.fillRect(i * (barW + gap), (waveCanvas.height - 4) / 2, barW, 4);
+        }
+      }
+
+      function stopWaveform() {
+        if (waveRaf) cancelAnimationFrame(waveRaf);
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        if (audioCtx) {
+          try { audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+        }
+        drawIdleWave();
+      }
+
+      // Speech recognition setup
+      function initSpeech() {
+        if (!SpeechRecognition) {
+          compatBanner.classList.remove('hidden');
+          micBtn.disabled = true;
+          micBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          setStatus('error', 'Mic unsupported (use typing)');
+          return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          isListening = true;
+          setStatus('live', 'Listening live...');
+          startWaveform();
+        };
+
+        recognition.onresult = (event) => {
+          let newInterim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              interimSource = '';
+              interimTarget = '';
+              addUtterance(transcript);
+            } else {
+              newInterim += transcript;
+            }
+          }
+          if (newInterim) {
+            interimSource = newInterim;
+            renderOutputs();
+            clearTimeout(interimTimer);
+            interimTimer = setTimeout(async () => {
+              const sTx = getLang(sourceLangEl.value).tx;
+              const tTx = getLang(targetLangEl.value).tx;
+              interimTarget = await translateText(interimSource, sTx, tTx);
+              renderOutputs();
+            }, 350);
+          }
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            shouldAutoRestart = false;
+            isListening = false;
+            stopWaveform();
+            setStatus('error', 'Microphone permission denied');
+            showToast('Allow microphone access in your browser bar');
+          } else if (event.error === 'no-speech') {
+            // Ignore silent timeout
+          } else {
+            showToast(`Speech note: ${event.error}`);
+          }
+        };
+
+        recognition.onend = () => {
+          if (shouldAutoRestart) {
+            try {
+              recognition.lang = sourceLangEl.value;
+              recognition.start();
+              return;
+            } catch (e) {}
+          }
+          isListening = false;
+          stopWaveform();
+          setStatus('ready', 'Ready');
+        };
+      }
+
+      function toggleListening() {
+        if (!recognition) {
+          showToast('Use the text box below or open in Chrome/Edge/Safari for mic');
+          return;
+        }
+        if (isListening) {
+          shouldAutoRestart = false;
+          isListening = false;
+          try { recognition.stop(); } catch (e) {}
+          stopWaveform();
+          setStatus('ready', 'Paused');
+        } else {
+          shouldAutoRestart = true;
+          recognition.lang = sourceLangEl.value;
+          if (!sessionStartTime) sessionStartTime = Date.now();
+          try {
+            recognition.start();
+          } catch (e) {
+            showToast('Starting microphone...');
+          }
+        }
+      }
+
+      // Copy helper with fallback
+      async function copyToClipboard(text, label) {
+        if (!text) {
+          showToast('Nothing to copy yet');
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(`${label} copied`);
+        } catch (e) {
+          showToast('Copy failed');
+        }
+      }
+
+      function downloadFile(filename, content, mime) {
+        if (segments.length === 0) {
+          showToast('Record or translate something first');
+          return;
+        }
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${filename}`);
+      }
+
+      // Event Listeners
+      micBtn.addEventListener('click', toggleListening);
+      presenterMicBtn.addEventListener('click', toggleListening);
+
+      sourceLangEl.addEventListener('change', () => {
+        saveLangPrefs();
+        updateLanguageBadges();
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+      });
+
+      targetLangEl.addEventListener('change', () => {
+        saveLangPrefs();
+        updateLanguageBadges();
+        renderQuickChips();
+        retranslateExisting();
+      });
+
+      swapLangsBtn.addEventListener('click', () => {
+        const tmp = sourceLangEl.value;
+        sourceLangEl.value = targetLangEl.value;
+        targetLangEl.value = tmp;
+        saveLangPrefs();
+        updateLanguageBadges();
+        renderQuickChips();
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        retranslateExisting();
+      });
+
+      translateManualBtn.addEventListener('click', () => {
+        const val = manualInput.value.trim();
+        if (!val) return;
+        manualInput.value = '';
+        addUtterance(val);
+      });
+
+      manualInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          translateManualBtn.click();
+        }
+      });
+
+      demoBtn.addEventListener('click', () => {
+        const sample = SAMPLE_SPEECHES[sampleIdx % SAMPLE_SPEECHES.length];
+        sampleIdx++;
+        // Pick a contrasting target if same
+        if (targetLangEl.value === sample.src) {
+          targetLangEl.value = sample.src === 'en-IN' ? 'hi-IN' : 'en-IN';
+          updateLanguageBadges();
+          renderQuickChips();
+        }
+        addUtterance(sample.text, sample.src);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        segments = [];
+        interimSource = '';
+        interimTarget = '';
+        sessionStartTime = null;
+        renderOutputs();
+        renderHistory();
+        showToast('Session cleared');
+      });
+
+      fontDecBtn.addEventListener('click', () => {
+        fontSize = Math.max(14, fontSize - 2);
+        sourceOutput.style.fontSize = fontSize + 'px';
+        targetOutput.style.fontSize = fontSize + 'px';
+        fontSizeLabel.textContent = fontSize + 'px';
+      });
+
+      fontIncBtn.addEventListener('click', () => {
+        fontSize = Math.min(34, fontSize + 2);
+        sourceOutput.style.fontSize = fontSize + 'px';
+        targetOutput.style.fontSize = fontSize + 'px';
+        fontSizeLabel.textContent = fontSize + 'px';
+      });
+
+      themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        sunIcon.classList.toggle('hidden', !isDark);
+        moonIcon.classList.toggle('hidden', isDark);
+        try { localStorage.setItem('vanisetu_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      copySrcBtn.addEventListener('click', () => {
+        copyToClipboard(segments.map(s => s.sourceText).join('\n'), 'Original transcript');
+      });
+
+      copyTgtBtn.addEventListener('click', () => {
+        copyToClipboard(segments.map(s => s.targetText).join('\n'), 'Translation');
+      });
+
+      copyBilingualBtn.addEventListener('click', () => {
+        const text = segments.map(s => `[${s.timestamp}] ${s.sourceText}\n→ ${s.targetText}`).join('\n\n');
+        copyToClipboard(text, 'Bilingual transcript');
+      });
+
+      speakTgtBtn.addEventListener('click', () => {
+        const text = segments.map(s => s.targetText).join('. ');
+        if (!text) {
+          showToast('No translation to speak yet');
+          return;
+        }
+        speakText(text, targetLangEl.value);
+      });
+
+      downloadTxtBtn.addEventListener('click', () => {
+        const text = segments.map(s => `[${s.timestamp}] ${getLang(s.srcCode).name}: ${s.sourceText}\n${getLang(s.tgtCode).name}: ${s.targetText}`).join('\n\n');
+        downloadFile('vanisetu-transcript.txt', text, 'text/plain;charset=utf-8');
+      });
+
+      downloadSrtBtn.addEventListener('click', () => {
+        const srt = segments.map((s, idx) => `${idx + 1}\n${formatSrtTime(s.startSec)} --> ${formatSrtTime(s.endSec)}\n${s.targetText}\n`).join('\n');
+        downloadFile('vanisetu-subtitles.srt', srt, 'text/plain;charset=utf-8');
+      });
+
+      downloadJsonBtn.addEventListener('click', () => {
+        const payload = JSON.stringify({ tool: 'VāṇīSetu (वाणीसेतु)', exportedAt: new Date().toISOString(), segments }, null, 2);
+        downloadFile('vanisetu-session.json', payload, 'application/json;charset=utf-8');
+      });
+
+      teleprompterBtn.addEventListener('click', () => {
+        teleprompterOverlay.classList.add('active');
+        renderOutputs();
+      });
+
+      closeTeleprompterBtn.addEventListener('click', () => {
+        teleprompterOverlay.classList.remove('active');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && teleprompterOverlay.classList.contains('active')) {
+          teleprompterOverlay.classList.remove('active');
+        }
+      });
+
+      // Init theme
+      try {
+        if (localStorage.getItem('vanisetu_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+        }
+      } catch (e) {}
+
+      // Boot
+      populateLanguages();
+      drawIdleWave();
+      initSpeech();
+      renderOutputs();
+    })();
+  </script>
+</body>
+</html>
