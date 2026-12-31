@@ -131,6 +131,14 @@
     #summaryModal.active {
       display: flex;
     }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+    .mic-live { background-color: #dc2626 !important; animation: livePulse 1.6s ease-in-out infinite; }
+    .mic-live:hover { background-color: #b91c1c !important; }
+    .surface-card { transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+    .surface-card:hover { box-shadow: 0 6px 24px -10px rgba(31, 36, 48, 0.12); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -155,7 +163,7 @@
             <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाक्तरङ्ग</span>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">MAX PRO</span>
           </div>
-          <p class="text-[11px] truncate" style="color: var(--text-muted);">75+ Languages · All 22 Indian Scheduled Languages · Live Auto-Detect</p>
+          <p class="text-[11px] truncate" style="color: var(--text-muted);">100+ Languages · All 22 Scheduled Indian + Global · Live Auto-Detect</p>
         </div>
       </div>
 
@@ -493,7 +501,7 @@
 
   <!-- Footer -->
   <footer class="border-t py-4 px-4 text-center text-xs" style="border-color: var(--border-soft); color: var(--text-muted);">
-    <strong>VākTaraṅga (वाक्तरङ्ग) Pro</strong> · 82 Languages (all 22 Scheduled Indian + 55+ World) · Shortcuts: <kbd class="px-1 rounded surface-muted">Alt+M</kbd> Mic · <kbd class="px-1 rounded surface-muted">Alt+S</kbd> Swap · <kbd class="px-1 rounded surface-muted">Alt+P</kbd> Presenter · Built by <strong>Shubham Kumar Singh</strong>, Assistant Professor, S-VYASA Deemed to be University
+    <strong>VākTaraṅga (वाक्तरङ्ग) MAX PRO</strong> · 100+ Languages (all 22 Scheduled Indian + 75+ World) · Shortcuts: <kbd class="px-1 rounded surface-muted">Alt+M</kbd> Mic · <kbd class="px-1 rounded surface-muted">Alt+S</kbd> Swap · <kbd class="px-1 rounded surface-muted">Alt+P</kbd> Presenter · Built by <strong>Shubham Kumar Singh</strong>, Assistant Professor, S-VYASA Deemed to be University
   </footer>
 
   <script>
@@ -599,7 +607,27 @@
         { code: 'uz-UZ', tx: 'uz', name: 'Uzbek', native: 'O‘zbekcha', region: 'Global' },
         { code: 'az-AZ', tx: 'az', name: 'Azerbaijani', native: 'Azərbaycan', region: 'Global' },
         { code: 'mn-MN', tx: 'mn', name: 'Mongolian', native: 'Монгол', region: 'Global' },
-        { code: 'sq-AL', tx: 'sq', name: 'Albanian', native: 'Shqip', region: 'Global' }
+        { code: 'sq-AL', tx: 'sq', name: 'Albanian', native: 'Shqip', region: 'Global' },
+        { code: 'lt-LT', tx: 'lt', name: 'Lithuanian', native: 'Lietuvių', region: 'Global' },
+        { code: 'lv-LV', tx: 'lv', name: 'Latvian', native: 'Latviešu', region: 'Global' },
+        { code: 'et-EE', tx: 'et', name: 'Estonian', native: 'Eesti', region: 'Global' },
+        { code: 'sl-SI', tx: 'sl', name: 'Slovenian', native: 'Slovenščina', region: 'Global' },
+        { code: 'mk-MK', tx: 'mk', name: 'Macedonian', native: 'Македонски', region: 'Global' },
+        { code: 'bs-BA', tx: 'bs', name: 'Bosnian', native: 'Bosanski', region: 'Global' },
+        { code: 'be-BY', tx: 'be', name: 'Belarusian', native: 'Беларуская', region: 'Global' },
+        { code: 'ga-IE', tx: 'ga', name: 'Irish', native: 'Gaeilge', region: 'Global' },
+        { code: 'cy-GB', tx: 'cy', name: 'Welsh', native: 'Cymraeg', region: 'Global' },
+        { code: 'eu-ES', tx: 'eu', name: 'Basque', native: 'Euskara', region: 'Global' },
+        { code: 'gl-ES', tx: 'gl', name: 'Galician', native: 'Galego', region: 'Global' },
+        { code: 'mt-MT', tx: 'mt', name: 'Maltese', native: 'Malti', region: 'Global' },
+        { code: 'ps-AF', tx: 'ps', name: 'Pashto', native: 'پښتو', region: 'South Asia' },
+        { code: 'ku-TR', tx: 'ku', name: 'Kurdish', native: 'Kurdî', region: 'Global' },
+        { code: 'so-SO', tx: 'so', name: 'Somali', native: 'Soomaali', region: 'Global' },
+        { code: 'ig-NG', tx: 'ig', name: 'Igbo', native: 'Igbo', region: 'Global' },
+        { code: 'xh-ZA', tx: 'xh', name: 'Xhosa', native: 'isiXhosa', region: 'Global' },
+        { code: 'mi-NZ', tx: 'mi', name: 'Māori', native: 'Te Reo Māori', region: 'Global' },
+        { code: 'eo-EO', tx: 'eo', name: 'Esperanto', native: 'Esperanto', region: 'Global' },
+        { code: 'la-VA', tx: 'la', name: 'Latin', native: 'Latina', region: 'Global' }
       ];
 
       const SAMPLE_SPEECHES = [
@@ -773,6 +801,15 @@
       let glossaryRules = [];
       let glossaryEnabled = true;
       const waveCtx = waveCanvas.getContext('2d');
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -1140,8 +1177,11 @@
 
         try {
           const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(slParam)}&tl=${encodeURIComponent(tgtTx)}&dt=t&q=${encodeURIComponent(clean)}`;
-          const fetchOpts = abortSignal ? { signal: abortSignal } : undefined;
-          const res = await fetch(url, fetchOpts);
+          const timeoutCtrl = new AbortController();
+          const tId = setTimeout(() => timeoutCtrl.abort(), 6000);
+          const combinedSignal = abortSignal || timeoutCtrl.signal;
+          const res = await fetch(url, { signal: combinedSignal });
+          clearTimeout(tId);
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data) && Array.isArray(data[0])) {
@@ -1405,7 +1445,21 @@
         const finalTgt2 = segments.map(s => s.target2Text || '').filter(Boolean).join('\n');
 
         if (!finalSrc && !interimSource) {
-          sourceOutput.innerHTML = `<span class="opacity-50 text-base">Tap <strong>Start Live Speech</strong> and speak in any language, or click <strong>Try Sample</strong> to watch VākTaraṅga auto-detect and translate simultaneously.</span>`;
+          sourceOutput.innerHTML = `<div class="flex flex-col gap-3">
+            <span class="opacity-65 text-sm">Tap <strong>Start Live Speech</strong> and speak in any language, or test one-click instant detection below:</span>
+            <div class="flex flex-wrap gap-1.5" id="emptySampleChips">
+              <button type="button" data-sample="वाक्तरङ्ग में आपका स्वागत है।" class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">हिन्दी</button>
+              <button type="button" data-sample="योगश्चित्तवृत्तिनिरोधः।" class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">संस्कृतम्</button>
+              <button type="button" data-sample="ವಾಕ್ತರಂಗಗೆ ಸ್ವಾಗತ." class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">ಕನ್ನಡ</button>
+              <button type="button" data-sample="வணக்கம், இது நேரடி மொழிபெயர்ப்பு." class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">தமிழ்</button>
+              <button type="button" data-sample="こんにちは、VākTaraṅgaへようこそ。" class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">日本語</button>
+              <button type="button" data-sample="مرحباً بكم في فاك ترانغا." class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">العربية</button>
+              <button type="button" data-sample="Hola, bienvenido a VākTaraṅga." class="px-2.5 py-1 rounded-full text-xs surface-muted hover:opacity-85 cursor-pointer">Español</button>
+            </div>
+          </div>`;
+          sourceOutput.querySelectorAll('[data-sample]').forEach(btn => {
+            btn.addEventListener('click', () => addUtterance(btn.getAttribute('data-sample'), 'auto'));
+          });
           targetOutput.innerHTML = `<span class="opacity-50 text-base">Live primary translation appears here as you speak or type.</span>`;
           target2Output.innerHTML = `<span class="opacity-50 text-base">Simultaneous 2nd-language translation appears here.</span>`;
           srcWordCount.textContent = '0 words';
@@ -1728,9 +1782,9 @@
             <div class="surface-muted rounded-xl p-3"><div class="text-xl font-bold">${totalWords}</div><div class="text-[11px]" style="color:var(--text-muted)">Words</div></div>
             <div class="surface-muted rounded-xl p-3"><div class="text-xl font-bold">${starred.length}</div><div class="text-[11px]" style="color:var(--text-muted)">Starred</div></div>
           </div>
-          ${topTerms.length ? `<div><div class="text-xs font-bold uppercase mb-1.5" style="color:var(--text-muted)">Top Keywords</div><div class="flex flex-wrap gap-1.5">${topTerms.map(t => `<span class="px-2 py-0.5 rounded-full text-xs detect-pill">${t}</span>`).join('')}</div></div>` : ''}
-          ${starred.length ? `<div><div class="text-xs font-bold uppercase mb-1" style="color:var(--accent)">Starred Highlights</div><ul class="list-disc pl-5 space-y-1">${starred.map(s => `<li>${s.sourceText} — <span style="color:var(--accent)">${s.targetText}</span></li>`).join('')}</ul></div>` : ''}
-          ${questions.length ? `<div><div class="text-xs font-bold uppercase mb-1" style="color:var(--sec-text)">Questions Detected</div><ul class="list-disc pl-5 space-y-1">${questions.map(s => `<li>${s.sourceText}</li>`).join('')}</ul></div>` : ''}
+          ${topTerms.length ? `<div><div class="text-xs font-bold uppercase mb-1.5" style="color:var(--text-muted)">Top Keywords</div><div class="flex flex-wrap gap-1.5">${topTerms.map(t => `<span class="px-2 py-0.5 rounded-full text-xs detect-pill">${escapeHtml(t)}</span>`).join('')}</div></div>` : ''}
+          ${starred.length ? `<div><div class="text-xs font-bold uppercase mb-1" style="color:var(--accent)">Starred Highlights</div><ul class="list-disc pl-5 space-y-1">${starred.map(s => `<li>${escapeHtml(s.sourceText)} — <span style="color:var(--accent)">${escapeHtml(s.targetText)}</span></li>`).join('')}</ul></div>` : ''}
+          ${questions.length ? `<div><div class="text-xs font-bold uppercase mb-1" style="color:var(--sec-text)">Questions Detected</div><ul class="list-disc pl-5 space-y-1">${questions.map(s => `<li>${escapeHtml(s.sourceText)}</li>`).join('')}</ul></div>` : ''}
         `;
         summaryModal.classList.add('active');
       }
@@ -1937,25 +1991,43 @@
           }
         };
 
+        let restartTimer = null;
         recognition.onerror = (event) => {
           if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
             shouldAutoRestart = false; isListening = false; stopWaveform();
-            setStatus('error', 'Microphone permission denied');
-            showToast('Allow microphone access in your browser bar');
-          } else if (event.error !== 'no-speech') {
+            micBtn.classList.remove('mic-live');
+            micBtnLabel.textContent = 'Start Live Speech';
+            setStatus('error', 'Mic permission denied');
+            showToast('Allow microphone access in your browser address bar');
+          } else if (event.error === 'audio-capture') {
+            shouldAutoRestart = false; isListening = false; stopWaveform();
+            micBtn.classList.remove('mic-live');
+            micBtnLabel.textContent = 'Start Live Speech';
+            setStatus('error', 'No microphone detected');
+            showToast('Connect a microphone or type directly in the box');
+          } else if (event.error === 'network') {
+            setStatus('busy', 'Reconnecting speech engine...');
+            showToast('Speech network hiccup — auto-reconnecting...');
+          } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
             showToast(`Speech note: ${event.error}`);
           }
         };
 
         recognition.onend = () => {
           if (shouldAutoRestart) {
-            try {
-              recognition.lang = sourceLangEl.value === 'auto' ? activeMicLocale : sourceLangEl.value;
-              recognition.start();
-              return;
-            } catch (e) {}
+            clearTimeout(restartTimer);
+            restartTimer = setTimeout(() => {
+              if (!shouldAutoRestart) return;
+              try {
+                recognition.lang = sourceLangEl.value === 'auto' ? activeMicLocale : sourceLangEl.value;
+                recognition.start();
+              } catch (e) {}
+            }, 150);
+            return;
           }
           isListening = false; stopWaveform();
+          micBtn.classList.remove('mic-live');
+          micBtnLabel.textContent = 'Start Live Speech';
           setStatus('ready', 'Ready');
         };
       }
@@ -1966,9 +2038,13 @@
           shouldAutoRestart = false; isListening = false;
           try { recognition.stop(); } catch (e) {}
           stopWaveform();
+          micBtn.classList.remove('mic-live');
+          micBtnLabel.textContent = 'Start Live Speech';
           setStatus('ready', 'Paused');
         } else {
           shouldAutoRestart = true;
+          micBtn.classList.add('mic-live');
+          micBtnLabel.textContent = 'Stop Listening';
           recognition.lang = sourceLangEl.value === 'auto' ? activeMicLocale : sourceLangEl.value;
           if (!sessionStartTime) { sessionStartTime = Date.now(); startTimerLoop(); }
           try { recognition.start(); } catch (e) { showToast('Starting microphone...'); }
