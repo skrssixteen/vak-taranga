@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="VāṇīSetu (वाणीसेतु) — World-class live speech transcription, dual-layer automatic language detection, multi-target simultaneous translation, smart lecture notes, and SRT/VTT/Markdown export." />
+  <meta name="description" content="VākTaraṅga (वाक्तरङ्ग) — World-class live speech transcription, dual-layer automatic language detection, multi-target simultaneous translation, smart lecture notes, and SRT/VTT/Markdown export." />
   <meta name="theme-color" content="#b45309" />
-  <title>VāṇīSetu (वाणीसेतु) — Live Speech &amp; Multi-Language Bridge</title>
+  <title>VākTaraṅga (वाक्तरङ्ग) — Live Speech &amp; Multi-Language Bridge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
@@ -137,7 +137,7 @@
   <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 88%, transparent); border-color: var(--border-soft);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- Custom VāṇīSetu Emblem -->
+        <!-- Custom VākTaraṅga Emblem -->
         <svg class="w-9 h-9 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect width="48" height="48" rx="12" fill="var(--accent-soft)" />
           <path d="M9 32C14 23 34 23 39 32" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
@@ -149,8 +149,8 @@
         </svg>
         <div class="min-w-0">
           <div class="flex items-baseline gap-2">
-            <h1 class="font-serif-display text-lg sm:text-xl font-bold tracking-tight truncate">VāṇīSetu</h1>
-            <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाणीसेतु</span>
+            <h1 class="font-serif-display text-lg sm:text-xl font-bold tracking-tight truncate">VākTaraṅga</h1>
+            <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाक्तरङ्ग</span>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">Pro</span>
           </div>
           <p class="text-[11px] truncate" style="color: var(--text-muted);">75+ Languages · All 22 Indian Scheduled Languages · Live Auto-Detect</p>
@@ -182,7 +182,7 @@
 
     <!-- Browser Compatibility Banner -->
     <div id="compatBanner" class="hidden rounded-xl p-3.5 text-sm border" style="background-color: var(--accent-soft); border-color: var(--accent); color: var(--text-main);">
-      <strong>Microphone speech recognition is not supported in this browser.</strong> You can still type or paste text in any language below — VāṇīSetu will auto-detect and translate it into up to 2 languages simultaneously. For live voice capture, open VāṇīSetu in Google Chrome, Microsoft Edge, or Safari.
+      <strong>Microphone speech recognition is not supported in this browser.</strong> You can still type or paste text in any language below — VākTaraṅga will auto-detect and translate it into up to 2 languages simultaneously. For live voice capture, open VākTaraṅga in Google Chrome, Microsoft Edge, or Safari.
     </div>
 
     <!-- Language & Control Bar -->
@@ -397,7 +397,7 @@
   <div id="teleprompterOverlay" class="hidden fixed inset-0 z-50 flex-col justify-between p-6 sm:p-10" style="background-color: #0b0f17; color: #f8fafc;">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <span class="font-serif-display text-lg font-bold text-amber-400">VāṇīSetu</span>
+        <span class="font-serif-display text-lg font-bold text-amber-400">VākTaraṅga</span>
         <span class="text-xs px-2.5 py-1 rounded-full bg-white/10" id="presenterPairLabel">Auto-Detect → Hindi</span>
         <span class="text-xs px-2 py-1 rounded-full bg-white/10 font-mono" id="presenterTimer">00:00</span>
       </div>
@@ -420,12 +420,12 @@
 
   <!-- Footer -->
   <footer class="border-t py-4 px-4 text-center text-xs" style="border-color: var(--border-soft); color: var(--text-muted);">
-    <strong>VāṇīSetu (वाणीसेतु) Pro</strong> · 82 Languages (all 22 Scheduled Indian + 55+ World) · Shortcuts: <kbd class="px-1 rounded surface-muted">Alt+M</kbd> Mic · <kbd class="px-1 rounded surface-muted">Alt+S</kbd> Swap · <kbd class="px-1 rounded surface-muted">Alt+P</kbd> Presenter · Built by <strong>Shubham Kumar Singh</strong>, Assistant Professor, S-VYASA Deemed to be University
+    <strong>VākTaraṅga (वाक्तरङ्ग) Pro</strong> · 82 Languages (all 22 Scheduled Indian + 55+ World) · Shortcuts: <kbd class="px-1 rounded surface-muted">Alt+M</kbd> Mic · <kbd class="px-1 rounded surface-muted">Alt+S</kbd> Swap · <kbd class="px-1 rounded surface-muted">Alt+P</kbd> Presenter · Built by <strong>Shubham Kumar Singh</strong>, Assistant Professor, S-VYASA Deemed to be University
   </footer>
 
   <script>
     (() => {
-      const STORAGE_KEY = 'vanisetu_session_v3';
+      const STORAGE_KEY = 'vaktaranga_session_v3';
 
       const LANGUAGES = [
         // All 22 Eighth-Schedule Indian Languages + Regional/Classical + South Asia
@@ -515,25 +515,25 @@
       ];
 
       const SAMPLE_SPEECHES = [
-        { text: 'Welcome to VāṇīSetu. Today we are exploring how yoga unites breath, body, and awareness.' },
-        { text: 'वाणीसेतु में आपका स्वागत है। यह किसी भी भाषा को स्वतः पहचानकर अनुवाद करता है।' },
+        { text: 'Welcome to VākTaraṅga. Today we are exploring how yoga unites breath, body, and awareness.' },
+        { text: 'वाक्तरङ्ग में आपका स्वागत है। यह किसी भी भाषा को स्वतः पहचानकर अनुवाद करता है।' },
         { text: 'योगश्चित्तवृत्तिनिरोधः। तदा द्रष्टुः स्वरूपेऽवस्थानम्।' },
-        { text: 'ವಾಣಿಸೇತುಗೆ ಸ್ವಾಗತ. ನೀವು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿದರೂ ಇದು ನೇರವಾಗಿ ಅನುವಾದಿಸುತ್ತದೆ.' },
-        { text: 'வணக்கம், வாணிசேது உங்கள் குரலை உடனடியாக மொழிபெயர்க்கிறது.' },
-        { text: 'నమస్కారం, వాణిసేతు మీ ప్రసంగాన్ని వెంటనే అనువదిస్తుంది.' },
-        { text: 'നമസ്കാരം, വാണിസേതു നിങ്ങളുടെ ശബ്ദം ഉടൻ വിവർത്തനം ചെയ്യുന്നു.' },
-        { text: 'নমস্কার, বাণীসেতু আপনার কথা তৎক্ষণাৎ অনুবাদ করে।' },
-        { text: 'नमस्कार, वाणीसेतू तुमच्या भाषणाचे त्वरित भाषांतर करतो.' },
-        { text: 'નમસ્તે, વાણીસેતુ તમારી વાણીનું તરત અનુવાદ કરે છે.' },
-        { text: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਵਾਣੀਸੇਤੂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਦਾ ਤੁਰੰਤ ਅਨੁਵਾਦ ਕਰਦਾ ਹੈ।' },
-        { text: 'ନମସ୍କାର, ବାଣୀସେତୁ ଆପଣଙ୍କ କଥାକୁ ତୁରନ୍ତ ଅନୁବାଦ କରେ।' },
-        { text: 'آداب، وانی سیتو آپ کی آواز کا فوراً ترجمہ کرتا ہے۔' },
-        { text: 'こんにちは、VāṇīSetuへようこそ。あなたの言葉を自動的に検出して翻訳します。' },
-        { text: '안녕하세요, VāṇīSetu는 당신의 음성을 실시간으로 번역합니다.' },
-        { text: '你好，欢迎使用 VāṇīSetu。它会自动检测并实时翻译任何语言。' },
-        { text: 'مرحباً بكم في فاني سيتو، جسر الترجمة الصوتية الفورية.' },
-        { text: 'Hola, bienvenido a VāṇīSetu. Este puente traduce tu voz en tiempo real.' },
-        { text: 'Bonjour, bienvenue sur VāṇīSetu. Votre voix est traduite instantanément.' },
+        { text: 'ವಾಕ್ತರಂಗಗೆ ಸ್ವಾಗತ. ನೀವು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿದರೂ ಇದು ನೇರವಾಗಿ ಅನುವಾದಿಸುತ್ತದೆ.' },
+        { text: 'வணக்கம், வாக்தரங்க உங்கள் குரலை உடனடியாக மொழிபெயர்க்கிறது.' },
+        { text: 'నమస్కారం, వాక్తరంగ మీ ప్రసంగాన్ని వెంటనే అనువదిస్తుంది.' },
+        { text: 'നമസ്കാരം, വാക്തരംഗ നിങ്ങളുടെ ശബ്ദം ഉടൻ വിവർത്തനം ചെയ്യുന്നു.' },
+        { text: 'নমস্কার, বাকতরঙ্গ আপনার কথা তৎক্ষণাৎ অনুবাদ করে।' },
+        { text: 'नमस्कार, वाक्तरंग तुमच्या भाषणाचे त्वरित भाषांतर करतो.' },
+        { text: 'નમસ્તે, વાક્તરંગ તમારી વાણીનું તરત અનુવાદ કરે છે.' },
+        { text: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਵਾਕਤਰੰਗ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਦਾ ਤੁਰੰਤ ਅਨੁਵਾਦ ਕਰਦਾ ਹੈ।' },
+        { text: 'ନମସ୍କାର, ବାକ୍ତରଙ୍ଗ ଆପଣଙ୍କ କଥାକୁ ତୁରନ୍ତ ଅନୁବାଦ କରେ।' },
+        { text: 'آداب، واک ترنگ آپ کی آواز کا فوراً ترجمہ کرتا ہے۔' },
+        { text: 'こんにちは、VākTaraṅgaへようこそ。あなたの言葉を自動的に検出して翻訳します。' },
+        { text: '안녕하세요, VākTaraṅga는 당신의 음성을 실시간으로 번역합니다.' },
+        { text: '你好，欢迎使用 VākTaraṅga。它会自动检测并实时翻译任何语言。' },
+        { text: 'مرحباً بكم في فاك ترانغا، جسر الترجمة الصوتية الفورية.' },
+        { text: 'Hola, bienvenido a VākTaraṅga. Este puente traduce tu voz en tiempo real.' },
+        { text: 'Bonjour, bienvenue sur VākTaraṅga. Votre voix est traduite instantanément.' },
         { text: 'Namaste doston, aaj hum yoga aur pranayama ke baare mein baat karenge.' }
       ];
 
@@ -1158,12 +1158,12 @@
         const finalTgt2 = segments.map(s => s.target2Text || '').filter(Boolean).join('\n');
 
         if (!finalSrc && !interimSource) {
-          sourceOutput.innerHTML = `<span class="opacity-50 text-base">Tap <strong>Start Live Speech</strong> and speak in any language, or click <strong>Try Sample</strong> to watch VāṇīSetu auto-detect and translate simultaneously.</span>`;
+          sourceOutput.innerHTML = `<span class="opacity-50 text-base">Tap <strong>Start Live Speech</strong> and speak in any language, or click <strong>Try Sample</strong> to watch VākTaraṅga auto-detect and translate simultaneously.</span>`;
           targetOutput.innerHTML = `<span class="opacity-50 text-base">Live primary translation appears here as you speak or type.</span>`;
           target2Output.innerHTML = `<span class="opacity-50 text-base">Simultaneous 2nd-language translation appears here.</span>`;
           srcWordCount.textContent = '0 words';
           presenterSrc.textContent = 'Ready for live speech...';
-          presenterTgt.textContent = 'वाणीसेतु — VāṇīSetu';
+          presenterTgt.textContent = 'वाक्तरङ्ग — VākTaraṅga';
           presenterTgt2.textContent = '';
           return;
         }
@@ -1332,7 +1332,7 @@
         });
         const topTerms = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([w]) => w);
 
-        let md = `# VāṇīSetu (वाणीसेतु) — Session Notes\n\n`;
+        let md = `# VākTaraṅga (वाक्तरङ्ग) — Session Notes\n\n`;
         md += `- **Lines captured:** ${segments.length}\n`;
         md += `- **Total words:** ${totalWords}\n`;
         md += `- **Primary target:** ${getLang(targetLangEl.value).name}\n`;
@@ -1651,7 +1651,7 @@
         const isDark = document.documentElement.classList.toggle('dark');
         sunIcon.classList.toggle('hidden', !isDark);
         moonIcon.classList.toggle('hidden', isDark);
-        try { localStorage.setItem('vanisetu_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem('vaktaranga_theme', isDark ? 'dark' : 'light'); } catch (e) {}
       });
 
       copySrcBtn.addEventListener('click', () => copyToClipboard(segments.map(s => s.sourceText).join('\n'), 'Original transcript'));
@@ -1673,26 +1673,26 @@
 
       downloadTxtBtn.addEventListener('click', () => {
         const text = segments.map(s => `[${s.timestamp}] (${s.detectedLabel}) ${s.sourceText}\n${getLang(s.tgtCode).name}: ${s.targetText}${s.target2Text ? `\n${getLang(s.tgt2Code).name}: ${s.target2Text}` : ''}`).join('\n\n');
-        downloadFile('vanisetu-transcript.txt', text, 'text/plain;charset=utf-8');
+        downloadFile('vaktaranga-transcript.txt', text, 'text/plain;charset=utf-8');
       });
       downloadSrtBtn.addEventListener('click', () => {
         const srt = segments.map((s, idx) => `${idx + 1}\n${formatSrtTime(s.startSec)} --> ${formatSrtTime(s.endSec)}\n${s.targetText}\n`).join('\n');
-        downloadFile('vanisetu-subtitles.srt', srt, 'text/plain;charset=utf-8');
+        downloadFile('vaktaranga-subtitles.srt', srt, 'text/plain;charset=utf-8');
       });
       downloadVttBtn.addEventListener('click', () => {
         const vtt = 'WEBVTT\n\n' + segments.map(s => `${formatSrtTime(s.startSec, true)} --> ${formatSrtTime(s.endSec, true)}\n${s.targetText}\n`).join('\n');
-        downloadFile('vanisetu-subtitles.vtt', vtt, 'text/vtt;charset=utf-8');
+        downloadFile('vaktaranga-subtitles.vtt', vtt, 'text/vtt;charset=utf-8');
       });
-      downloadMdBtn.addEventListener('click', () => downloadFile('vanisetu-notes.md', buildMarkdownSummary().md, 'text/markdown;charset=utf-8'));
+      downloadMdBtn.addEventListener('click', () => downloadFile('vaktaranga-notes.md', buildMarkdownSummary().md, 'text/markdown;charset=utf-8'));
       downloadJsonBtn.addEventListener('click', () => {
-        const payload = JSON.stringify({ tool: 'VāṇīSetu (वाणीसेतु) Pro', exportedAt: new Date().toISOString(), segments }, null, 2);
-        downloadFile('vanisetu-session.json', payload, 'application/json;charset=utf-8');
+        const payload = JSON.stringify({ tool: 'VākTaraṅga (वाक्तरङ्ग) Pro', exportedAt: new Date().toISOString(), segments }, null, 2);
+        downloadFile('vaktaranga-session.json', payload, 'application/json;charset=utf-8');
       });
 
       summaryBtn.addEventListener('click', openSummaryModal);
       closeSummaryBtn.addEventListener('click', () => summaryModal.classList.remove('active'));
       copySummaryBtn.addEventListener('click', () => copyToClipboard(buildMarkdownSummary().md, 'Markdown summary'));
-      downloadSummaryMdBtn.addEventListener('click', () => downloadFile('vanisetu-summary.md', buildMarkdownSummary().md, 'text/markdown;charset=utf-8'));
+      downloadSummaryMdBtn.addEventListener('click', () => downloadFile('vaktaranga-summary.md', buildMarkdownSummary().md, 'text/markdown;charset=utf-8'));
 
       teleprompterBtn.addEventListener('click', () => { teleprompterOverlay.classList.add('active'); renderOutputs(); });
       closeTeleprompterBtn.addEventListener('click', () => teleprompterOverlay.classList.remove('active'));
@@ -1713,7 +1713,7 @@
 
       // Init theme
       try {
-        if (localStorage.getItem('vanisetu_theme') === 'dark') {
+        if (localStorage.getItem('vaktaranga_theme') === 'dark') {
           document.documentElement.classList.add('dark');
           sunIcon.classList.remove('hidden'); moonIcon.classList.add('hidden');
         }

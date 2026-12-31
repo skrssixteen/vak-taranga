@@ -1,8 +1,8 @@
-# VāṇīSetu (वाणीसेतु)
+# VākTaraṅga (वाक्तरङ्ग)
 
-**VāṇīSetu** (*Bridge of Speech*, from Sanskrit *Vāṇī* = voice/speech + *Setu* = bridge) is a free, zero-setup, browser-based web app that **transcribes and translates live speech into 40+ Indian and world languages in real time**.
+**VākTaraṅga** (*Waves of Speech*, from Sanskrit *Vāk* = speech/voice + *Taraṅga* = wave) is a free, zero-setup, browser-based web app that **transcribes and translates live speech into 82 languages including all 22 Eighth-Schedule Indian languages and 55+ foreign languages in real time**.
 
-Live site (after enabling GitHub Pages): `https://skrssixteen.github.io/vani-setu/`
+Live site (after enabling GitHub Pages): `https://skrssixteen.github.io/vak-taranga/`
 
 ## Features
 
@@ -21,10 +21,10 @@ Live microphone capture works best in **Google Chrome**, **Microsoft Edge**, or 
 
 ## Deploy on GitHub Pages
 
-1. Push these files to a public repository named `vani-setu` under your GitHub account.
+1. Push these files to a public repository named `vak-taranga` under your GitHub account.
 2. Open **Settings → Pages**.
 3. Under **Build and deployment**, select **Deploy from a branch**, pick `main` / `/ (root)`, and click **Save**.
-4. Your site will go live at `https://<username>.github.io/vani-setu/`.
+4. Your site will go live at `https://<username>.github.io/vak-taranga/`.
 
 ---
 
