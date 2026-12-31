@@ -7,6 +7,8 @@
   <meta name="theme-color" content="#b45309" />
   <title>VākTaraṅga (वाक्तरङ्ग) — Live Speech &amp; Multi-Language Bridge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://translate.googleapis.com" crossorigin />
+  <link rel="dns-prefetch" href="https://api.mymemory.translated.net" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -238,6 +240,45 @@
         </div>
       </div>
 
+      <!-- Millisecond Engine & Soft / Slow Sound Studio -->
+      <div class="rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs surface-muted border" style="border-color: var(--border-soft);">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="font-semibold flex items-center gap-1" style="color: var(--text-main);">
+            <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            Soft Sound:
+          </span>
+          <div class="inline-flex rounded-lg overflow-hidden border text-[11px] font-medium" style="border-color: var(--border-soft);">
+            <button id="gainNormalBtn" type="button" class="px-2 py-1 cursor-pointer transition" title="Standard 1× mic sensitivity">1× Normal</button>
+            <button id="gainSoftBtn" type="button" class="px-2 py-1 cursor-pointer transition border-x" style="border-color: var(--border-soft);" title="3× boost + compressor for soft/slow speech">3× Soft</button>
+            <button id="gainWhisperBtn" type="button" class="px-2 py-1 cursor-pointer transition" title="6× max boost + voice focus for whisper/quiet speech">6× Whisper</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="micGainSlider" type="range" min="1" max="8" step="0.5" value="3" class="w-16 sm:w-20 accent-amber-500 cursor-pointer" aria-label="Soft sound boost gain" />
+            <span id="micGainLabel" class="font-mono text-[11px] font-semibold w-7" style="color: var(--accent);">3.0×</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-20 h-2 rounded-full overflow-hidden bg-slate-300/40" title="Live boosted audio level">
+              <div id="dbMeterBar" class="h-full rounded-full transition-all duration-75" style="width: 0%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);"></div>
+            </div>
+            <span id="dbMeterLabel" class="font-mono text-[10px] w-14" style="color: var(--text-muted);">-∞ dB</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <label class="inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer" title="High-pass 85 Hz + 2.5 kHz clarity filter to cut fan hum">
+            <input id="voiceFocusToggle" type="checkbox" class="accent-amber-600 rounded" checked />
+            Voice focus
+          </label>
+          <label class="inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer" title="Route boosted soft audio to headphones (keep OFF on speakers)">
+            <input id="headphoneMonitorToggle" type="checkbox" class="accent-indigo-600 rounded" />
+            Monitor
+          </label>
+          <label class="inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer" style="color: var(--accent);" title="90 ms ultra-low latency interim streaming + cache">
+            <input id="turboMsToggle" type="checkbox" class="accent-amber-600 rounded" checked />
+            Turbo (ms)
+          </label>
+        </div>
+      </div>
+
       <!-- Primary Action Row -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -253,10 +294,12 @@
 
           <canvas id="waveCanvas" width="110" height="30" class="hidden sm:block rounded-lg surface-muted px-1" aria-hidden="true"></canvas>
 
-          <div class="hidden lg:flex items-center gap-2 text-[11px] font-medium px-2.5 py-1.5 rounded-lg surface-muted" style="color: var(--text-muted);">
+          <div class="flex items-center gap-2 text-[11px] font-medium px-2.5 py-1.5 rounded-lg surface-muted" style="color: var(--text-muted);">
             <span id="sessionTimer">00:00</span>
             <span>·</span>
             <span id="wpmReadout">0 wpm</span>
+            <span>·</span>
+            <span id="latencyReadout" class="font-mono font-semibold" style="color: var(--accent);" title="Local detect / translation latency in milliseconds">⚡ -- ms</span>
           </div>
         </div>
 
@@ -629,6 +672,17 @@
       const presenterTimer = $('presenterTimer');
       const sessionTimerEl = $('sessionTimer');
       const wpmReadout = $('wpmReadout');
+      const latencyReadout = $('latencyReadout');
+      const gainNormalBtn = $('gainNormalBtn');
+      const gainSoftBtn = $('gainSoftBtn');
+      const gainWhisperBtn = $('gainWhisperBtn');
+      const micGainSlider = $('micGainSlider');
+      const micGainLabel = $('micGainLabel');
+      const dbMeterBar = $('dbMeterBar');
+      const dbMeterLabel = $('dbMeterLabel');
+      const voiceFocusToggle = $('voiceFocusToggle');
+      const headphoneMonitorToggle = $('headphoneMonitorToggle');
+      const turboMsToggle = $('turboMsToggle');
       const waveCanvas = $('waveCanvas');
       const toastEl = $('toast');
 
@@ -653,6 +707,15 @@
       let analyser = null;
       let mediaStream = null;
       let waveRaf = null;
+      let gainNode = null;
+      let highPassNode = null;
+      let presenceNode = null;
+      let compressorNode = null;
+      let monitorGainNode = null;
+      let micGainValue = 3.0;
+      const txCache = new Map();
+      const TX_CACHE_LIMIT = 500;
+      let interimAbortController = null;
       const waveCtx = waveCanvas.getContext('2d');
 
       function showToast(msg) {
@@ -982,10 +1045,25 @@
         }, 1000);
       }
 
-      async function translateAndDetect(text, requestedSrcTx, tgtTx) {
-        const clean = (text || '').trim();
-        if (!clean) return { translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'None' };
+      function setCache(key, val) {
+        if (txCache.size >= TX_CACHE_LIMIT) {
+          const firstKey = txCache.keys().next().value;
+          if (firstKey !== undefined) txCache.delete(firstKey);
+        }
+        txCache.set(key, val);
+      }
 
+      function updateLatencyBadge(ms, label = '') {
+        if (!latencyReadout) return;
+        const rounded = Math.max(0, Math.round(ms));
+        latencyReadout.textContent = `⚡ ${rounded} ms${label ? ' ' + label : ''}`;
+      }
+
+      async function translateAndDetect(text, requestedSrcTx, tgtTx, abortSignal = null) {
+        const clean = (text || '').trim();
+        if (!clean) return { translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'None', ms: 0 };
+
+        const t0 = performance.now();
         const localDet = detectLanguageLocal(clean);
         let slParam = requestedSrcTx;
         if (requestedSrcTx === 'auto') {
@@ -996,9 +1074,18 @@
           }
         }
 
+        const cacheKey = `${slParam}|${tgtTx}|${clean.toLowerCase()}`;
+        if (txCache.has(cacheKey)) {
+          const cached = txCache.get(cacheKey);
+          const ms = performance.now() - t0;
+          updateLatencyBadge(ms, 'cache');
+          return { ...cached, ms };
+        }
+
         try {
           const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(slParam)}&tl=${encodeURIComponent(tgtTx)}&dt=t&q=${encodeURIComponent(clean)}`;
-          const res = await fetch(url);
+          const fetchOpts = abortSignal ? { signal: abortSignal } : undefined;
+          const res = await fetch(url, fetchOpts);
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data) && Array.isArray(data[0])) {
@@ -1009,28 +1096,42 @@
                 ? localDet.tx
                 : (remoteTx || (localDet ? localDet.tx : requestedSrcTx));
               const method = (localDet && localDet.tx === finalTx) ? localDet.method : (remoteTx ? 'AI Detect' : 'Script');
-              engineStatus.textContent = 'Engine: Live (Auto-Detect + Primary)';
-              return { translated: joined || clean, detectedTx: finalTx, confidence: conf || (localDet ? localDet.confidence : 92), method };
+              const ms = performance.now() - t0;
+              updateLatencyBadge(ms);
+              engineStatus.textContent = `Engine: Turbo Live (${Math.round(ms)} ms)`;
+              const result = { translated: joined || clean, detectedTx: finalTx, confidence: conf || (localDet ? localDet.confidence : 92), method };
+              setCache(cacheKey, result);
+              return { ...result, ms };
             }
           }
-        } catch (err) {}
+        } catch (err) {
+          if (err && err.name === 'AbortError') return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
+        }
 
         try {
           const fallbackSl = (localDet && localDet.tx && localDet.tx !== 'hi-latn') ? localDet.tx : (slParam === 'auto' ? 'en' : slParam);
           const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tgtTx)}`;
-          const res = await fetch(url);
+          const fetchOpts = abortSignal ? { signal: abortSignal } : undefined;
+          const res = await fetch(url, fetchOpts);
           if (res.ok) {
             const data = await res.json();
             if (data && data.responseData && data.responseData.translatedText) {
-              engineStatus.textContent = 'Engine: Live (MyMemory fallback)';
-              return { translated: data.responseData.translatedText, detectedTx: localDet ? localDet.tx : fallbackSl, confidence: localDet ? localDet.confidence : 80, method: localDet ? localDet.method : 'Fallback' };
+              const ms = performance.now() - t0;
+              updateLatencyBadge(ms, 'fb');
+              engineStatus.textContent = `Engine: MyMemory fallback (${Math.round(ms)} ms)`;
+              const result = { translated: data.responseData.translatedText, detectedTx: localDet ? localDet.tx : fallbackSl, confidence: localDet ? localDet.confidence : 80, method: localDet ? localDet.method : 'Fallback' };
+              setCache(cacheKey, result);
+              return { ...result, ms };
             }
           }
         } catch (err) {
+          if (err && err.name === 'AbortError') return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
           engineStatus.textContent = 'Engine: Offline (local script detect)';
         }
 
-        return { translated: clean, detectedTx: localDet ? localDet.tx : requestedSrcTx, confidence: localDet ? localDet.confidence : null, method: localDet ? localDet.method : 'Offline' };
+        const ms = performance.now() - t0;
+        updateLatencyBadge(ms, 'local');
+        return { translated: clean, detectedTx: localDet ? localDet.tx : requestedSrcTx, confidence: localDet ? localDet.confidence : null, method: localDet ? localDet.method : 'Offline', ms };
       }
 
       function formatClock(dateObj) {
@@ -1374,27 +1475,103 @@
         summaryModal.classList.add('active');
       }
 
-      // Waveform visualizer
+      function applyAudioChainSettings() {
+        if (gainNode && audioCtx) {
+          gainNode.gain.setTargetAtTime(micGainValue, audioCtx.currentTime, 0.03);
+        }
+        if (highPassNode && audioCtx) {
+          highPassNode.frequency.setTargetAtTime(voiceFocusToggle.checked ? 85 : 20, audioCtx.currentTime, 0.03);
+        }
+        if (presenceNode && audioCtx) {
+          presenceNode.gain.setTargetAtTime(voiceFocusToggle.checked ? 4.5 : 0, audioCtx.currentTime, 0.03);
+        }
+        if (monitorGainNode && audioCtx) {
+          monitorGainNode.gain.setTargetAtTime(headphoneMonitorToggle.checked ? 0.55 : 0, audioCtx.currentTime, 0.03);
+        }
+        micGainLabel.textContent = `${micGainValue.toFixed(1)}×`;
+        micGainSlider.value = String(micGainValue);
+        const activeStyle = (btn, active) => {
+          btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
+          btn.style.color = active ? '#ffffff' : 'var(--text-main)';
+        };
+        activeStyle(gainNormalBtn, Math.abs(micGainValue - 1) < 0.25);
+        activeStyle(gainSoftBtn, Math.abs(micGainValue - 3) < 0.25);
+        activeStyle(gainWhisperBtn, micGainValue >= 5.5);
+      }
+
+      // Web Audio API Soft/Slow Sound Processor + Waveform & dB Meter
       async function startWaveform() {
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: false,
+              autoGainControl: true
+            }
+          });
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           const source = audioCtx.createMediaStreamSource(mediaStream);
+
+          highPassNode = audioCtx.createBiquadFilter();
+          highPassNode.type = 'highpass';
+          highPassNode.frequency.value = voiceFocusToggle.checked ? 85 : 20;
+
+          presenceNode = audioCtx.createBiquadFilter();
+          presenceNode.type = 'peaking';
+          presenceNode.frequency.value = 2500;
+          presenceNode.Q.value = 1.2;
+          presenceNode.gain.value = voiceFocusToggle.checked ? 4.5 : 0;
+
+          gainNode = audioCtx.createGain();
+          gainNode.gain.value = micGainValue;
+
+          compressorNode = audioCtx.createDynamicsCompressor();
+          compressorNode.threshold.value = -36;
+          compressorNode.knee.value = 24;
+          compressorNode.ratio.value = 6;
+          compressorNode.attack.value = 0.003;
+          compressorNode.release.value = 0.12;
+
           analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 64;
-          source.connect(analyser);
-          const buffer = new Uint8Array(analyser.frequencyBinCount);
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.65;
+
+          monitorGainNode = audioCtx.createGain();
+          monitorGainNode.gain.value = headphoneMonitorToggle.checked ? 0.55 : 0;
+
+          source.connect(highPassNode);
+          highPassNode.connect(presenceNode);
+          presenceNode.connect(gainNode);
+          gainNode.connect(compressorNode);
+          compressorNode.connect(analyser);
+          compressorNode.connect(monitorGainNode);
+          monitorGainNode.connect(audioCtx.destination);
+
+          const freqBuffer = new Uint8Array(analyser.frequencyBinCount);
+          const timeBuffer = new Float32Array(analyser.fftSize);
           const draw = () => {
             if (!isListening) return;
             waveRaf = requestAnimationFrame(draw);
-            analyser.getByteFrequencyData(buffer);
+            analyser.getByteFrequencyData(freqBuffer);
+            analyser.getFloatTimeDomainData(timeBuffer);
+
+            let sumSq = 0;
+            for (let i = 0; i < timeBuffer.length; i++) sumSq += timeBuffer[i] * timeBuffer[i];
+            const rms = Math.sqrt(sumSq / timeBuffer.length);
+            const db = rms > 0.00001 ? Math.max(-60, Math.min(0, 20 * Math.log10(rms))) : -60;
+            const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+            dbMeterBar.style.width = `${pct.toFixed(0)}%`;
+            if (db <= -57) dbMeterLabel.textContent = 'quiet';
+            else if (db < -38) dbMeterLabel.textContent = `${db.toFixed(0)} dB ✦`;
+            else dbMeterLabel.textContent = `${db.toFixed(0)} dB`;
+
             waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
             const barW = 3, gap = 2;
             const count = Math.floor(waveCanvas.width / (barW + gap));
             const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b45309';
             for (let i = 0; i < count; i++) {
-              const v = buffer[i % buffer.length] / 255;
+              const v = freqBuffer[i % freqBuffer.length] / 255;
               const h = Math.max(3, v * (waveCanvas.height - 6));
               waveCtx.fillStyle = color;
               waveCtx.fillRect(i * (barW + gap), (waveCanvas.height - h) / 2, barW, h);
@@ -1412,12 +1589,15 @@
           waveCtx.fillStyle = 'rgba(148, 163, 184, 0.35)';
           waveCtx.fillRect(i * (barW + gap), (waveCanvas.height - 4) / 2, barW, 4);
         }
+        if (dbMeterBar) dbMeterBar.style.width = '0%';
+        if (dbMeterLabel) dbMeterLabel.textContent = '-∞ dB';
       }
 
       function stopWaveform() {
         if (waveRaf) cancelAnimationFrame(waveRaf);
         if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+        gainNode = null; highPassNode = null; presenceNode = null; compressorNode = null; monitorGainNode = null;
         drawIdleWave();
       }
 
@@ -1456,14 +1636,19 @@
             if (localDet && sourceLangEl.value === 'auto') updateDetectedBanner(localDet);
             renderOutputs();
             clearTimeout(interimTimer);
+            const debounceMs = turboMsToggle.checked ? 90 : 280;
             interimTimer = setTimeout(async () => {
+              if (interimAbortController) interimAbortController.abort();
+              interimAbortController = new AbortController();
+              const signal = interimAbortController.signal;
               const sTx = sourceLangEl.value === 'auto' ? 'auto' : getLang(sourceLangEl.value).tx;
               const tTx = getLang(targetLangEl.value).tx;
               const t2Tx = getLang(targetLang2El.value).tx;
               const [r1, r2] = await Promise.all([
-                translateAndDetect(interimSource, sTx, tTx),
-                dualTargetToggle.checked ? translateAndDetect(interimSource, sTx, t2Tx) : Promise.resolve(null)
+                translateAndDetect(interimSource, sTx, tTx, signal),
+                dualTargetToggle.checked ? translateAndDetect(interimSource, sTx, t2Tx, signal) : Promise.resolve(null)
               ]);
+              if (r1.aborted || (r2 && r2.aborted)) return;
               interimTarget = r1.translated;
               if (r2) interimTarget2 = r2.translated;
               if (sourceLangEl.value === 'auto' && r1.detectedTx) {
@@ -1478,7 +1663,7 @@
                 }
               }
               renderOutputs();
-            }, 350);
+            }, debounceMs);
           }
         };
 
@@ -1724,6 +1909,15 @@
       restoreSession();
       updateLanguageBadges();
       drawIdleWave();
+      gainNormalBtn.addEventListener('click', () => { micGainValue = 1.0; applyAudioChainSettings(); showToast('Mic sensitivity: Normal (1×)'); });
+      gainSoftBtn.addEventListener('click', () => { micGainValue = 3.0; applyAudioChainSettings(); showToast('Soft Voice Boost: 3× + Compressor'); });
+      gainWhisperBtn.addEventListener('click', () => { micGainValue = 6.0; voiceFocusToggle.checked = true; applyAudioChainSettings(); showToast('Whisper Max: 6× + Voice Focus'); });
+      micGainSlider.addEventListener('input', () => { micGainValue = parseFloat(micGainSlider.value) || 1.0; applyAudioChainSettings(); });
+      voiceFocusToggle.addEventListener('change', () => { applyAudioChainSettings(); showToast(voiceFocusToggle.checked ? 'Voice focus filter ON (85 Hz)' : 'Voice focus filter OFF'); });
+      headphoneMonitorToggle.addEventListener('change', () => { applyAudioChainSettings(); showToast(headphoneMonitorToggle.checked ? 'Headphone monitor ON — use headphones' : 'Headphone monitor OFF'); });
+      turboMsToggle.addEventListener('change', () => showToast(turboMsToggle.checked ? 'Turbo (90 ms) streaming enabled' : 'Balanced (280 ms) streaming enabled'));
+      applyAudioChainSettings();
+
       initSpeech();
       renderOutputs();
       renderHistory();
