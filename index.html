@@ -153,7 +153,7 @@
             <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाणीसेतु</span>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">Pro</span>
           </div>
-          <p class="text-[11px] truncate" style="color: var(--text-muted);">Auto-Detect Live Speech &amp; Multi-Language Bridge</p>
+          <p class="text-[11px] truncate" style="color: var(--text-muted);">75+ Languages · All 22 Indian Scheduled Languages · Live Auto-Detect</p>
         </div>
       </div>
 
@@ -420,7 +420,7 @@
 
   <!-- Footer -->
   <footer class="border-t py-4 px-4 text-center text-xs" style="border-color: var(--border-soft); color: var(--text-muted);">
-    <strong>VāṇīSetu (वाणीसेतु) Pro</strong> · Shortcuts: <kbd class="px-1 rounded surface-muted">Alt+M</kbd> Mic · <kbd class="px-1 rounded surface-muted">Alt+S</kbd> Swap · <kbd class="px-1 rounded surface-muted">Alt+P</kbd> Presenter · Built by <strong>Shubham Kumar Singh</strong>, Assistant Professor, S-VYASA Deemed to be University
+    <strong>VāṇīSetu (वाणीसेतु) Pro</strong> · 82 Languages (all 22 Scheduled Indian + 55+ World) · Shortcuts: <kbd class="px-1 rounded surface-muted">Alt+M</kbd> Mic · <kbd class="px-1 rounded surface-muted">Alt+S</kbd> Swap · <kbd class="px-1 rounded surface-muted">Alt+P</kbd> Presenter · Built by <strong>Shubham Kumar Singh</strong>, Assistant Professor, S-VYASA Deemed to be University
   </footer>
 
   <script>
@@ -428,22 +428,35 @@
       const STORAGE_KEY = 'vanisetu_session_v3';
 
       const LANGUAGES = [
+        // All 22 Eighth-Schedule Indian Languages + Regional/Classical + South Asia
         { code: 'hi-IN', tx: 'hi', name: 'Hindi', native: 'हिन्दी', region: 'India', quick: true },
         { code: 'en-IN', tx: 'en', name: 'English (India)', native: 'English', region: 'India', quick: true },
+        { code: 'sa-IN', tx: 'sa', name: 'Sanskrit', native: 'संस्कृतम्', region: 'India', quick: true },
         { code: 'kn-IN', tx: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', region: 'India', quick: true },
         { code: 'ta-IN', tx: 'ta', name: 'Tamil', native: 'தமிழ்', region: 'India', quick: true },
         { code: 'te-IN', tx: 'te', name: 'Telugu', native: 'తెలుగు', region: 'India', quick: true },
-        { code: 'sa-IN', tx: 'sa', name: 'Sanskrit', native: 'संस्कृतम्', region: 'India', quick: true },
+        { code: 'ml-IN', tx: 'ml', name: 'Malayalam', native: 'മലയാളം', region: 'India' },
         { code: 'bn-IN', tx: 'bn', name: 'Bengali', native: 'বাংলা', region: 'India', quick: true },
         { code: 'mr-IN', tx: 'mr', name: 'Marathi', native: 'मराठी', region: 'India' },
         { code: 'gu-IN', tx: 'gu', name: 'Gujarati', native: 'ગુજરાતી', region: 'India' },
-        { code: 'ml-IN', tx: 'ml', name: 'Malayalam', native: 'മലയാളം', region: 'India' },
         { code: 'pa-IN', tx: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', region: 'India' },
         { code: 'or-IN', tx: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ', region: 'India' },
         { code: 'as-IN', tx: 'as', name: 'Assamese', native: 'অসমীয়া', region: 'India' },
         { code: 'ur-IN', tx: 'ur', name: 'Urdu', native: 'اردو', region: 'India' },
-        { code: 'ne-NP', tx: 'ne', name: 'Nepali', native: 'नेपाली', region: 'South Asia' },
+        { code: 'ne-NP', tx: 'ne', name: 'Nepali', native: 'नेपाली', region: 'India' },
+        { code: 'mai-IN', tx: 'mai', name: 'Maithili', native: 'मैथिली', region: 'India' },
+        { code: 'bho-IN', tx: 'bho', name: 'Bhojpuri', native: 'भोजपुरी', region: 'India' },
+        { code: 'kok-IN', tx: 'gom', name: 'Konkani', native: 'कोंकणी', region: 'India' },
+        { code: 'doi-IN', tx: 'doi', name: 'Dogri', native: 'डोगरी', region: 'India' },
+        { code: 'brx-IN', tx: 'brx', name: 'Bodo', native: 'बड़ो', region: 'India' },
+        { code: 'mni-IN', tx: 'mni-Mtei', name: 'Manipuri (Meiteilon)', native: 'ꯃꯤꯇꯩꯂꯣꯟ', region: 'India' },
+        { code: 'sat-IN', tx: 'sat', name: 'Santali', native: 'ᱥᱟᱱᱛᱟᱲᱤ', region: 'India' },
+        { code: 'sd-IN', tx: 'sd', name: 'Sindhi', native: 'سنڌي', region: 'India' },
+        { code: 'ks-IN', tx: 'ks', name: 'Kashmiri', native: 'कॉशुर / كٲشُر', region: 'India' },
         { code: 'si-LK', tx: 'si', name: 'Sinhala', native: 'සිංහල', region: 'South Asia' },
+        { code: 'bo-CN', tx: 'bo', name: 'Tibetan', native: 'བོད་སྐད', region: 'South Asia' },
+        { code: 'dv-MV', tx: 'dv', name: 'Dhivehi', native: 'ދިވެހި', region: 'South Asia' },
+        // World / Foreign Languages
         { code: 'en-US', tx: 'en', name: 'English (US)', native: 'English (US)', region: 'Global' },
         { code: 'en-GB', tx: 'en', name: 'English (UK)', native: 'English (UK)', region: 'Global' },
         { code: 'es-ES', tx: 'es', name: 'Spanish', native: 'Español', region: 'Global', quick: true },
@@ -451,23 +464,54 @@
         { code: 'de-DE', tx: 'de', name: 'German', native: 'Deutsch', region: 'Global' },
         { code: 'ja-JP', tx: 'ja', name: 'Japanese', native: '日本語', region: 'Global', quick: true },
         { code: 'zh-CN', tx: 'zh-CN', name: 'Chinese (Simplified)', native: '中文 (简体)', region: 'Global' },
+        { code: 'zh-TW', tx: 'zh-TW', name: 'Chinese (Traditional)', native: '中文 (繁體)', region: 'Global' },
         { code: 'ko-KR', tx: 'ko', name: 'Korean', native: '한국어', region: 'Global' },
         { code: 'ar-SA', tx: 'ar', name: 'Arabic', native: 'العربية', region: 'Global' },
         { code: 'ru-RU', tx: 'ru', name: 'Russian', native: 'Русский', region: 'Global' },
-        { code: 'pt-BR', tx: 'pt', name: 'Portuguese', native: 'Português', region: 'Global' },
+        { code: 'pt-BR', tx: 'pt', name: 'Portuguese (Brazil)', native: 'Português', region: 'Global' },
+        { code: 'pt-PT', tx: 'pt', name: 'Portuguese (Portugal)', native: 'Português (PT)', region: 'Global' },
         { code: 'it-IT', tx: 'it', name: 'Italian', native: 'Italiano', region: 'Global' },
         { code: 'nl-NL', tx: 'nl', name: 'Dutch', native: 'Nederlands', region: 'Global' },
         { code: 'tr-TR', tx: 'tr', name: 'Turkish', native: 'Türkçe', region: 'Global' },
         { code: 'th-TH', tx: 'th', name: 'Thai', native: 'ไทย', region: 'Global' },
         { code: 'vi-VN', tx: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', region: 'Global' },
         { code: 'id-ID', tx: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', region: 'Global' },
-        { code: 'fa-IR', tx: 'fa', name: 'Persian', native: 'فارسی', region: 'Global' },
+        { code: 'ms-MY', tx: 'ms', name: 'Malay', native: 'Bahasa Melayu', region: 'Global' },
+        { code: 'fil-PH', tx: 'tl', name: 'Filipino (Tagalog)', native: 'Filipino', region: 'Global' },
+        { code: 'my-MM', tx: 'my', name: 'Burmese (Myanmar)', native: 'မြန်မာ', region: 'Global' },
+        { code: 'km-KH', tx: 'km', name: 'Khmer', native: 'ខ្មែរ', region: 'Global' },
+        { code: 'lo-LA', tx: 'lo', name: 'Lao', native: 'ລາວ', region: 'Global' },
+        { code: 'fa-IR', tx: 'fa', name: 'Persian (Farsi)', native: 'فارسی', region: 'Global' },
         { code: 'he-IL', tx: 'he', name: 'Hebrew', native: 'עברית', region: 'Global' },
         { code: 'sw-KE', tx: 'sw', name: 'Swahili', native: 'Kiswahili', region: 'Global' },
+        { code: 'am-ET', tx: 'am', name: 'Amharic', native: 'አማርኛ', region: 'Global' },
+        { code: 'ha-NG', tx: 'ha', name: 'Hausa', native: 'Hausa', region: 'Global' },
+        { code: 'yo-NG', tx: 'yo', name: 'Yoruba', native: 'Yorùbá', region: 'Global' },
+        { code: 'zu-ZA', tx: 'zu', name: 'Zulu', native: 'isiZulu', region: 'Global' },
+        { code: 'af-ZA', tx: 'af', name: 'Afrikaans', native: 'Afrikaans', region: 'Global' },
         { code: 'pl-PL', tx: 'pl', name: 'Polish', native: 'Polski', region: 'Global' },
         { code: 'uk-UA', tx: 'uk', name: 'Ukrainian', native: 'Українська', region: 'Global' },
+        { code: 'cs-CZ', tx: 'cs', name: 'Czech', native: 'Čeština', region: 'Global' },
+        { code: 'sk-SK', tx: 'sk', name: 'Slovak', native: 'Slovenčina', region: 'Global' },
+        { code: 'hu-HU', tx: 'hu', name: 'Hungarian', native: 'Magyar', region: 'Global' },
+        { code: 'ro-RO', tx: 'ro', name: 'Romanian', native: 'Română', region: 'Global' },
+        { code: 'bg-BG', tx: 'bg', name: 'Bulgarian', native: 'Български', region: 'Global' },
+        { code: 'sr-RS', tx: 'sr', name: 'Serbian', native: 'Српски', region: 'Global' },
+        { code: 'hr-HR', tx: 'hr', name: 'Croatian', native: 'Hrvatski', region: 'Global' },
         { code: 'el-GR', tx: 'el', name: 'Greek', native: 'Ελληνικά', region: 'Global' },
-        { code: 'sv-SE', tx: 'sv', name: 'Swedish', native: 'Svenska', region: 'Global' }
+        { code: 'sv-SE', tx: 'sv', name: 'Swedish', native: 'Svenska', region: 'Global' },
+        { code: 'nb-NO', tx: 'no', name: 'Norwegian', native: 'Norsk', region: 'Global' },
+        { code: 'da-DK', tx: 'da', name: 'Danish', native: 'Dansk', region: 'Global' },
+        { code: 'fi-FI', tx: 'fi', name: 'Finnish', native: 'Suomi', region: 'Global' },
+        { code: 'is-IS', tx: 'is', name: 'Icelandic', native: 'Íslenska', region: 'Global' },
+        { code: 'ca-ES', tx: 'ca', name: 'Catalan', native: 'Català', region: 'Global' },
+        { code: 'ka-GE', tx: 'ka', name: 'Georgian', native: 'ქართული', region: 'Global' },
+        { code: 'hy-AM', tx: 'hy', name: 'Armenian', native: 'Հայերեն', region: 'Global' },
+        { code: 'kk-KZ', tx: 'kk', name: 'Kazakh', native: 'Қазақша', region: 'Global' },
+        { code: 'uz-UZ', tx: 'uz', name: 'Uzbek', native: 'O‘zbekcha', region: 'Global' },
+        { code: 'az-AZ', tx: 'az', name: 'Azerbaijani', native: 'Azərbaycan', region: 'Global' },
+        { code: 'mn-MN', tx: 'mn', name: 'Mongolian', native: 'Монгол', region: 'Global' },
+        { code: 'sq-AL', tx: 'sq', name: 'Albanian', native: 'Shqip', region: 'Global' }
       ];
 
       const SAMPLE_SPEECHES = [
@@ -476,8 +520,20 @@
         { text: 'योगश्चित्तवृत्तिनिरोधः। तदा द्रष्टुः स्वरूपेऽवस्थानम्।' },
         { text: 'ವಾಣಿಸೇತುಗೆ ಸ್ವಾಗತ. ನೀವು ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿದರೂ ಇದು ನೇರವಾಗಿ ಅನುವಾದಿಸುತ್ತದೆ.' },
         { text: 'வணக்கம், வாணிசேது உங்கள் குரலை உடனடியாக மொழிபெயர்க்கிறது.' },
+        { text: 'నమస్కారం, వాణిసేతు మీ ప్రసంగాన్ని వెంటనే అనువదిస్తుంది.' },
+        { text: 'നമസ്കാരം, വാണിസേതു നിങ്ങളുടെ ശബ്ദം ഉടൻ വിവർത്തനം ചെയ്യുന്നു.' },
+        { text: 'নমস্কার, বাণীসেতু আপনার কথা তৎক্ষণাৎ অনুবাদ করে।' },
+        { text: 'नमस्कार, वाणीसेतू तुमच्या भाषणाचे त्वरित भाषांतर करतो.' },
+        { text: 'નમસ્તે, વાણીસેતુ તમારી વાણીનું તરત અનુવાદ કરે છે.' },
+        { text: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਵਾਣੀਸੇਤੂ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਦਾ ਤੁਰੰਤ ਅਨੁਵਾਦ ਕਰਦਾ ਹੈ।' },
+        { text: 'ନମସ୍କାର, ବାଣୀସେତୁ ଆପଣଙ୍କ କଥାକୁ ତୁରନ୍ତ ଅନୁବାଦ କରେ।' },
+        { text: 'آداب، وانی سیتو آپ کی آواز کا فوراً ترجمہ کرتا ہے۔' },
         { text: 'こんにちは、VāṇīSetuへようこそ。あなたの言葉を自動的に検出して翻訳します。' },
+        { text: '안녕하세요, VāṇīSetu는 당신의 음성을 실시간으로 번역합니다.' },
+        { text: '你好，欢迎使用 VāṇīSetu。它会自动检测并实时翻译任何语言。' },
+        { text: 'مرحباً بكم في فاني سيتو، جسر الترجمة الصوتية الفورية.' },
         { text: 'Hola, bienvenido a VāṇīSetu. Este puente traduce tu voz en tiempo real.' },
+        { text: 'Bonjour, bienvenue sur VāṇīSetu. Votre voix est traduite instantanément.' },
         { text: 'Namaste doston, aaj hum yoga aur pranayama ke baare mein baat karenge.' }
       ];
 
@@ -667,8 +723,18 @@
           { re: /[\u0A80-\u0AFF]/g, tx: 'gu', name: 'Gujarati', native: 'ગુજરાતી' },
           { re: /[\u0A00-\u0A7F]/g, tx: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
           { re: /[\u0B00-\u0B7F]/g, tx: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ' },
+          { re: /[\u1C50-\u1C7F]/g, tx: 'sat', name: 'Santali', native: 'ᱥᱟᱱᱛᱟᱲᱤ' },
+          { re: /[\uABC0-\uABFF]/g, tx: 'mni-Mtei', name: 'Manipuri', native: 'ꯃꯤꯇꯩꯂꯣꯟ' },
+          { re: /[\u0F00-\u0FFF]/g, tx: 'bo', name: 'Tibetan', native: 'བོད་སྐད' },
+          { re: /[\u0780-\u07BF]/g, tx: 'dv', name: 'Dhivehi', native: 'ދިވެހި' },
           { re: /[\u0D80-\u0DFF]/g, tx: 'si', name: 'Sinhala', native: 'සිංහල' },
           { re: /[\u0E00-\u0E7F]/g, tx: 'th', name: 'Thai', native: 'ไทย' },
+          { re: /[\u0E80-\u0EFF]/g, tx: 'lo', name: 'Lao', native: 'ລາວ' },
+          { re: /[\u1000-\u109F]/g, tx: 'my', name: 'Burmese', native: 'မြန်မာ' },
+          { re: /[\u1780-\u17FF]/g, tx: 'km', name: 'Khmer', native: 'ខ្មែរ' },
+          { re: /[\u1200-\u137F]/g, tx: 'am', name: 'Amharic', native: 'አማርኛ' },
+          { re: /[\u10A0-\u10FF]/g, tx: 'ka', name: 'Georgian', native: 'ქართული' },
+          { re: /[\u0530-\u058F]/g, tx: 'hy', name: 'Armenian', native: 'Հայերեն' },
           { re: /[\uAC00-\uD7AF]/g, tx: 'ko', name: 'Korean', native: '한국어' },
           { re: /[\u3040-\u30FF]/g, tx: 'ja', name: 'Japanese', native: '日本語' },
           { re: /[\u4E00-\u9FFF]/g, tx: 'zh-CN', name: 'Chinese', native: '中文' },
@@ -691,14 +757,27 @@
             ((clean.match(/\b(आहे|नाही|मध्ये|आणि|त्याचे|मला|तुम्ही)\b/g) || []).length * 2);
           const nepaliScore = ((clean.match(/\b(छ|छन्|हो|गर्न|मलाई|तपाईं|नेपाल)\b/g) || []).length * 2);
 
+          const bhojpuriScore = ((clean.match(/\b(बा|रउआ|हम|तोहार|का|हमार|भइल|गइल)\b/g) || []).length * 2);
+          const maithiliScore = ((clean.match(/\b(अछि|छथि|हमर|अहाँ|केलहुँ|भेल)\b/g) || []).length * 2);
+          const konkaniScore = ((clean.match(/\b(आसा|हांव|तुमी|म्हज्या|ना|आनी)\b/g) || []).length * 2);
+
           if (sanskritScore >= 2 && sanskritScore > marathiScore && sanskritScore > nepaliScore) {
-            return { tx: 'sa', label: 'संस्कृतम् (Sanskrit)', confidence: 92, method: 'Script' };
+            return { tx: 'sa', label: 'संस्कृतम् (Sanskrit)', confidence: 93, method: 'Script' };
           }
           if (marathiScore >= 2 && marathiScore > nepaliScore) {
-            return { tx: 'mr', label: 'मराठी (Marathi)', confidence: 90, method: 'Script' };
+            return { tx: 'mr', label: 'मराठी (Marathi)', confidence: 91, method: 'Script' };
           }
           if (nepaliScore >= 2) {
-            return { tx: 'ne', label: 'नेपाली (Nepali)', confidence: 90, method: 'Script' };
+            return { tx: 'ne', label: 'नेपाली (Nepali)', confidence: 91, method: 'Script' };
+          }
+          if (bhojpuriScore >= 2) {
+            return { tx: 'bho', label: 'भोजपुरी (Bhojpuri)', confidence: 89, method: 'Script' };
+          }
+          if (maithiliScore >= 2) {
+            return { tx: 'mai', label: 'मैथिली (Maithili)', confidence: 89, method: 'Script' };
+          }
+          if (konkaniScore >= 2) {
+            return { tx: 'gom', label: 'कोंकणी (Konkani)', confidence: 89, method: 'Script' };
           }
           return { tx: 'hi', label: 'हिन्दी (Hindi)', confidence: 94, method: 'Script' };
         }
@@ -709,6 +788,8 @@
         }
 
         if (/[\u0600-\u06FF]/.test(clean)) {
+          if (/[ٻڀٿٽڄڃڇڊڌڍڏڐڙڦڪڳڱڻ]/.test(clean)) return { tx: 'sd', label: 'سنڌي (Sindhi)', confidence: 93, method: 'Script' };
+          if (/[ٲٳ]/.test(clean)) return { tx: 'ks', label: 'كٲشُر (Kashmiri)', confidence: 92, method: 'Script' };
           if (/[ٹڈڑںےھہ]/.test(clean)) return { tx: 'ur', label: 'اردو (Urdu)', confidence: 92, method: 'Script' };
           if (/[پچژگ]/.test(clean)) return { tx: 'fa', label: 'فارسی (Persian)', confidence: 92, method: 'Script' };
           return { tx: 'ar', label: 'العربية (Arabic)', confidence: 92, method: 'Script' };
@@ -908,7 +989,7 @@
         const localDet = detectLanguageLocal(clean);
         let slParam = requestedSrcTx;
         if (requestedSrcTx === 'auto') {
-          if (localDet && (localDet.tx === 'sa' || localDet.tx === 'mr' || localDet.tx === 'ne' || localDet.tx === 'as')) {
+          if (localDet && ['sa','mr','ne','as','bho','mai','gom','sat','mni-Mtei','sd','ks','bo','dv'].includes(localDet.tx)) {
             slParam = localDet.tx;
           } else {
             slParam = 'auto';
@@ -924,7 +1005,7 @@
               const joined = data[0].map(part => (part && part[0]) ? part[0] : '').join('');
               const remoteTx = (typeof data[2] === 'string' && data[2]) ? data[2] : null;
               let conf = (data[6] && typeof data[6] === 'number') ? Math.round(data[6] * 100) : null;
-              const finalTx = (localDet && (localDet.tx === 'hi-latn' || localDet.tx === 'sa' || localDet.tx === 'mr' || localDet.tx === 'ne' || localDet.tx === 'as'))
+              const finalTx = (localDet && ['hi-latn','sa','mr','ne','as','bho','mai','gom','sat','mni-Mtei','sd','ks','bo','dv'].includes(localDet.tx))
                 ? localDet.tx
                 : (remoteTx || (localDet ? localDet.tx : requestedSrcTx));
               const method = (localDet && localDet.tx === finalTx) ? localDet.method : (remoteTx ? 'AI Detect' : 'Script');
