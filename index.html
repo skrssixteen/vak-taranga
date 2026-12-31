@@ -198,7 +198,7 @@
           <div class="flex items-baseline gap-2">
             <h1 class="font-serif-display text-lg sm:text-xl font-bold tracking-tight truncate">VākTaraṅga</h1>
             <span class="text-sm font-semibold hidden sm:inline" style="color: var(--accent);">वाक्तरङ्ग</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">MAX PRO</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded detect-pill hidden md:inline">ULTRA</span>
           </div>
           <p class="text-[11px] truncate" style="color: var(--text-muted);">100+ Languages · All 22 Scheduled Indian + Global · Live Auto-Detect</p>
         </div>
@@ -207,6 +207,10 @@
       <div class="flex items-center gap-2">
         <button id="demoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition cursor-pointer">
           Try Sample
+        </button>
+        <button id="convoModeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold detect-pill hover:opacity-90 transition inline-flex items-center gap-1.5 cursor-pointer" title="Face-to-face Two-Way Conversation Mode">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          2-Way Talk
         </button>
         <button id="glossaryBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition inline-flex items-center gap-1.5 cursor-pointer" title="Custom domain glossary &amp; auto-correction dictionary">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -421,6 +425,8 @@
         <div class="px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-[11px]" style="border-color: var(--border-soft); color: var(--text-muted);">
           <span id="engineStatus">Engine: Auto-Detect ready</span>
           <div class="flex flex-wrap items-center gap-2">
+            <input id="importDocInput" type="file" accept=".txt,.srt,.vtt,.md" class="hidden" />
+            <button id="importDocBtn" type="button" class="underline hover:opacity-80 cursor-pointer mr-1" title="Import .TXT / .SRT / .VTT / .MD file to translate line by line">Import</button>
             <button id="copyBilingualBtn" type="button" class="underline hover:opacity-80 cursor-pointer">Copy All</button>
             <button id="downloadTxtBtn" type="button" class="underline hover:opacity-80 cursor-pointer">.TXT</button>
             <button id="downloadSrtBtn" type="button" class="underline hover:opacity-80 cursor-pointer">.SRT</button>
@@ -469,6 +475,45 @@
       <div id="historyList" class="flex flex-col gap-2 max-h-72 overflow-y-auto transcript-scroll"></div>
     </section>
   </main>
+
+  <!-- Face-to-Face 2-Way Conversation Modal -->
+  <div id="convoModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);">
+    <div class="surface-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-display text-lg font-bold">2-Way Face-to-Face Conversation</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Tap either person's button to speak — auto-translates &amp; speaks aloud to the other side.</p>
+        </div>
+        <button id="closeConvoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted cursor-pointer">Close</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl p-4 surface-muted flex flex-col gap-3 border" style="border-color: var(--border-soft);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">Person A</span>
+            <select id="convoLangA" class="rounded-lg px-2 py-1 text-xs surface-card outline-none max-w-[160px]"></select>
+          </div>
+          <p id="convoTextA" class="text-sm min-h-[3.5rem] leading-relaxed" style="color: var(--text-main);">Ready to listen...</p>
+          <button id="convoBtnA" type="button" class="btn-accent py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Tap to Speak (A)</button>
+        </div>
+        <div class="rounded-xl p-4 surface-muted flex flex-col gap-3 border" style="border-color: var(--border-soft);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--sec-text);">Person B</span>
+            <select id="convoLangB" class="rounded-lg px-2 py-1 text-xs surface-card outline-none max-w-[160px]"></select>
+          </div>
+          <p id="convoTextB" class="text-sm min-h-[3.5rem] leading-relaxed" style="color: var(--text-main);">Ready to listen...</p>
+          <button id="convoBtnB" type="button" class="py-2.5 rounded-xl text-sm font-semibold cursor-pointer text-white" style="background-color: var(--accent-indigo);">Tap to Speak (B)</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs pt-2 border-t" style="border-color: var(--border-soft);">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input id="convoAutoSpeak" type="checkbox" class="accent-amber-600 rounded" checked />
+          Auto-speak translated reply aloud
+        </label>
+        <span id="convoStatus" class="font-medium" style="color: var(--text-muted);">Idle</span>
+      </div>
+      <div id="convoLog" class="flex flex-col gap-2 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+    </div>
+  </div>
 
   <!-- Custom Glossary & Auto-Fix Modal -->
   <div id="glossaryModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
@@ -1195,6 +1240,34 @@
         latencyReadout.textContent = `⚡ ${rounded} ms${label ? ' ' + label : ''}`;
       }
 
+      const engineCooldowns = { clients5: 0, gtx: 0, mymemory: 0 };
+      const COOLDOWN_MS = 45000;
+
+      function isEngineReady(name) {
+        return Date.now() >= (engineCooldowns[name] || 0);
+      }
+
+      function tripEngineCooldown(name, status) {
+        engineCooldowns[name] = Date.now() + (status === 429 ? COOLDOWN_MS : 15000);
+      }
+
+      async function fetchWithTimeout(url, abortSignal = null, timeoutMs = 6000) {
+        const timeoutCtrl = new AbortController();
+        const tId = setTimeout(() => timeoutCtrl.abort(), timeoutMs);
+        let onAbort = null;
+        if (abortSignal) {
+          if (abortSignal.aborted) { clearTimeout(tId); throw Object.assign(new Error('Aborted'), { name: 'AbortError' }); }
+          onAbort = () => timeoutCtrl.abort();
+          abortSignal.addEventListener('abort', onAbort, { once: true });
+        }
+        try {
+          return await fetch(url, { signal: timeoutCtrl.signal });
+        } finally {
+          clearTimeout(tId);
+          if (abortSignal && onAbort) abortSignal.removeEventListener('abort', onAbort);
+        }
+      }
+
       async function translateAndDetect(text, requestedSrcTx, tgtTx, abortSignal = null) {
         const clean = (text || '').trim();
         if (!clean) return { translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'None', ms: 0 };
@@ -1218,58 +1291,109 @@
           return { ...cached, ms };
         }
 
-        try {
-          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(slParam)}&tl=${encodeURIComponent(tgtTx)}&dt=t&q=${encodeURIComponent(clean)}`;
-          const timeoutCtrl = new AbortController();
-          const tId = setTimeout(() => timeoutCtrl.abort(), 6000);
-          const combinedSignal = abortSignal || timeoutCtrl.signal;
-          const res = await fetch(url, { signal: combinedSignal });
-          clearTimeout(tId);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && Array.isArray(data[0])) {
-              const joined = data[0].map(part => (part && part[0]) ? part[0] : '').join('');
-              const remoteTx = (typeof data[2] === 'string' && data[2]) ? data[2] : null;
-              let conf = (data[6] && typeof data[6] === 'number') ? Math.round(data[6] * 100) : null;
-              const finalTx = (localDet && ['hi-latn','sa','mr','ne','as','bho','mai','gom','sat','mni-Mtei','sd','ks','bo','dv'].includes(localDet.tx))
-                ? localDet.tx
-                : (remoteTx || (localDet ? localDet.tx : requestedSrcTx));
-              const method = (localDet && localDet.tx === finalTx) ? localDet.method : (remoteTx ? 'AI Detect' : 'Script');
-              const ms = performance.now() - t0;
-              updateLatencyBadge(ms);
-              engineStatus.textContent = `Engine: Turbo Live (${Math.round(ms)} ms)`;
-              const result = { translated: joined || clean, detectedTx: finalTx, confidence: conf || (localDet ? localDet.confidence : 92), method };
-              setCache(cacheKey, result);
-              return { ...result, ms };
+        // Engine 1: Google clients5 (separate rate-limit pool, verified HTTP 200)
+        if (isEngineReady('clients5')) {
+          try {
+            const url = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=${encodeURIComponent(slParam)}&tl=${encodeURIComponent(tgtTx)}&q=${encodeURIComponent(clean)}`;
+            const res = await fetchWithTimeout(url, abortSignal);
+            if (res.status === 429 || res.status === 403) {
+              tripEngineCooldown('clients5', res.status);
+            } else if (res.ok) {
+              const data = await res.json();
+              let translated = '';
+              let remoteTx = null;
+              if (Array.isArray(data)) {
+                if (typeof data[0] === 'string') {
+                  translated = data[0];
+                } else if (Array.isArray(data[0]) && typeof data[0][0] === 'string') {
+                  translated = data[0][0];
+                  if (typeof data[0][1] === 'string') remoteTx = data[0][1];
+                }
+              }
+              if (translated) {
+                const finalTx = (localDet && ['hi-latn','sa','mr','ne','as','bho','mai','gom','sat','mni-Mtei','sd','ks','bo','dv'].includes(localDet.tx))
+                  ? localDet.tx
+                  : (remoteTx || (localDet ? localDet.tx : requestedSrcTx));
+                const method = (localDet && localDet.tx === finalTx) ? localDet.method : (remoteTx ? 'AI Detect' : 'Script');
+                const ms = performance.now() - t0;
+                updateLatencyBadge(ms, 'G1');
+                engineStatus.textContent = `Engine: Google Primary (${Math.round(ms)} ms)`;
+                const result = { translated, detectedTx: finalTx, confidence: localDet ? localDet.confidence : 95, method };
+                setCache(cacheKey, result);
+                return { ...result, ms };
+              }
             }
+          } catch (err) {
+            if (err && err.name === 'AbortError' && abortSignal && abortSignal.aborted) {
+              return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
+            }
+            tripEngineCooldown('clients5', 0);
           }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
         }
 
-        try {
-          const fallbackSl = (localDet && localDet.tx && localDet.tx !== 'hi-latn') ? localDet.tx : (slParam === 'auto' ? 'en' : slParam);
-          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tgtTx)}`;
-          const fetchOpts = abortSignal ? { signal: abortSignal } : undefined;
-          const res = await fetch(url, fetchOpts);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.responseData && data.responseData.translatedText) {
-              const ms = performance.now() - t0;
-              updateLatencyBadge(ms, 'fb');
-              engineStatus.textContent = `Engine: MyMemory fallback (${Math.round(ms)} ms)`;
-              const result = { translated: data.responseData.translatedText, detectedTx: localDet ? localDet.tx : fallbackSl, confidence: localDet ? localDet.confidence : 80, method: localDet ? localDet.method : 'Fallback' };
-              setCache(cacheKey, result);
-              return { ...result, ms };
+        // Engine 2: Google GTX (backup with full confidence score)
+        if (isEngineReady('gtx')) {
+          try {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(slParam)}&tl=${encodeURIComponent(tgtTx)}&dt=t&q=${encodeURIComponent(clean)}`;
+            const res = await fetchWithTimeout(url, abortSignal);
+            if (res.status === 429 || res.status === 403) {
+              tripEngineCooldown('gtx', res.status);
+            } else if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data) && Array.isArray(data[0])) {
+                const joined = data[0].map(part => (part && part[0]) ? part[0] : '').join('');
+                const remoteTx = (typeof data[2] === 'string' && data[2]) ? data[2] : null;
+                const conf = (data[6] && typeof data[6] === 'number') ? Math.round(data[6] * 100) : null;
+                const finalTx = (localDet && ['hi-latn','sa','mr','ne','as','bho','mai','gom','sat','mni-Mtei','sd','ks','bo','dv'].includes(localDet.tx))
+                  ? localDet.tx
+                  : (remoteTx || (localDet ? localDet.tx : requestedSrcTx));
+                const method = (localDet && localDet.tx === finalTx) ? localDet.method : (remoteTx ? 'AI Detect' : 'Script');
+                const ms = performance.now() - t0;
+                updateLatencyBadge(ms, 'G2');
+                engineStatus.textContent = `Engine: Google Backup (${Math.round(ms)} ms)`;
+                const result = { translated: joined || clean, detectedTx: finalTx, confidence: conf || (localDet ? localDet.confidence : 92), method };
+                setCache(cacheKey, result);
+                return { ...result, ms };
+              }
             }
+          } catch (err) {
+            if (err && err.name === 'AbortError' && abortSignal && abortSignal.aborted) {
+              return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
+            }
+            tripEngineCooldown('gtx', 0);
           }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
-          engineStatus.textContent = 'Engine: Offline (local script detect)';
+        }
+
+        // Engine 3: MyMemory independent translation memory fallback
+        if (isEngineReady('mymemory')) {
+          try {
+            const fallbackSl = (localDet && localDet.tx && localDet.tx !== 'hi-latn') ? localDet.tx : (slParam === 'auto' ? 'en' : slParam);
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(fallbackSl)}|${encodeURIComponent(tgtTx)}`;
+            const res = await fetchWithTimeout(url, abortSignal);
+            if (res.status === 429 || res.status === 403) {
+              tripEngineCooldown('mymemory', res.status);
+            } else if (res.ok) {
+              const data = await res.json();
+              if (data && data.responseData && data.responseData.translatedText) {
+                const ms = performance.now() - t0;
+                updateLatencyBadge(ms, 'MM');
+                engineStatus.textContent = `Engine: MyMemory Live (${Math.round(ms)} ms)`;
+                const result = { translated: data.responseData.translatedText, detectedTx: localDet ? localDet.tx : fallbackSl, confidence: localDet ? localDet.confidence : 82, method: localDet ? localDet.method : 'Fallback' };
+                setCache(cacheKey, result);
+                return { ...result, ms };
+              }
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError' && abortSignal && abortSignal.aborted) {
+              return { aborted: true, translated: '', detectedTx: requestedSrcTx, confidence: null, method: 'Aborted', ms: 0 };
+            }
+            tripEngineCooldown('mymemory', 0);
+          }
         }
 
         const ms = performance.now() - t0;
         updateLatencyBadge(ms, 'local');
+        engineStatus.textContent = 'Engine: Offline (local script detect)';
         return { translated: clean, detectedTx: localDet ? localDet.tx : requestedSrcTx, confidence: localDet ? localDet.confidence : null, method: localDet ? localDet.method : 'Offline', ms };
       }
 
@@ -2005,7 +2129,7 @@
             if (localDet && sourceLangEl.value === 'auto') updateDetectedBanner(localDet);
             renderOutputs();
             clearTimeout(interimTimer);
-            const debounceMs = turboMsToggle.checked ? 90 : 280;
+            const debounceMs = turboMsToggle.checked ? 420 : 750;
             interimTimer = setTimeout(async () => {
               if (interimAbortController) interimAbortController.abort();
               interimAbortController = new AbortController();
@@ -2491,6 +2615,110 @@
           bgCanvas.style.display = 'none';
           if (toggle3dBtn) toggle3dBtn.classList.add('hidden');
         }
+      })();
+
+      // Face-to-Face 2-Way Conversation Mode
+      (function initConvoMode() {
+        const convoModeBtn = $('convoModeBtn');
+        const convoModal = $('convoModal');
+        const closeConvoBtn = $('closeConvoBtn');
+        const convoLangA = $('convoLangA');
+        const convoLangB = $('convoLangB');
+        const convoTextA = $('convoTextA');
+        const convoTextB = $('convoTextB');
+        const convoBtnA = $('convoBtnA');
+        const convoBtnB = $('convoBtnB');
+        const convoAutoSpeak = $('convoAutoSpeak');
+        const convoStatus = $('convoStatus');
+        const convoLog = $('convoLog');
+        if (!convoModeBtn || !convoModal) return;
+
+        const fillSel = (sel, def) => {
+          sel.innerHTML = '';
+          LANGUAGES.forEach(l => {
+            const opt = document.createElement('option');
+            opt.value = l.code;
+            opt.textContent = l.native !== l.name ? `${l.native} (${l.name})` : l.name;
+            if (l.code === def) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        };
+        fillSel(convoLangA, 'en-IN');
+        fillSel(convoLangB, 'hi-IN');
+
+        let convoRec = null;
+        const stopConvo = () => { if (convoRec) { try { convoRec.stop(); } catch (e) {} convoRec = null; } convoStatus.textContent = 'Idle'; };
+
+        const listenSide = (side) => {
+          if (!SpeechRecognition) { showToast('Use Chrome/Edge/Safari for 2-Way voice'); return; }
+          stopConvo();
+          const fromCode = side === 'A' ? convoLangA.value : convoLangB.value;
+          const toCode = side === 'A' ? convoLangB.value : convoLangA.value;
+          const fromTx = getLang(fromCode).tx;
+          const toTx = getLang(toCode).tx;
+          const srcEl = side === 'A' ? convoTextA : convoTextB;
+          const tgtEl = side === 'A' ? convoTextB : convoTextA;
+
+          convoRec = new SpeechRecognition();
+          convoRec.lang = fromCode;
+          convoRec.interimResults = true;
+          convoRec.continuous = false;
+          convoStatus.textContent = `Listening Person ${side}...`;
+          srcEl.textContent = 'Listening...';
+
+          convoRec.onresult = async (ev) => {
+            const res = ev.results[ev.results.length - 1];
+            const txt = res[0].transcript;
+            srcEl.textContent = txt;
+            if (res.isFinal) {
+              convoStatus.textContent = 'Translating...';
+              const out = await translateAndDetect(txt, fromTx, toTx);
+              tgtEl.textContent = out.translated;
+              convoStatus.textContent = 'Done';
+              const item = document.createElement('div');
+              item.className = 'p-2 rounded-lg surface-muted';
+              item.innerHTML = `<strong>${side}:</strong> <span></span> <span style="color:var(--accent)">→ <span></span></span>`;
+              const spans = item.querySelectorAll('span');
+              spans[0].textContent = txt;
+              spans[2].textContent = out.translated;
+              convoLog.prepend(item);
+              if (convoAutoSpeak.checked && out.translated) speakText(out.translated, toCode);
+            }
+          };
+          convoRec.onerror = () => { convoStatus.textContent = 'Mic error — try again'; };
+          convoRec.onend = () => { convoRec = null; if (convoStatus.textContent.startsWith('Listening')) convoStatus.textContent = 'Idle'; };
+          try { convoRec.start(); } catch (e) {}
+        };
+
+        convoModeBtn.addEventListener('click', () => { convoModal.classList.remove('hidden'); convoModal.classList.add('flex'); });
+        closeConvoBtn.addEventListener('click', () => { stopConvo(); convoModal.classList.add('hidden'); convoModal.classList.remove('flex'); });
+        convoModal.addEventListener('click', (e) => { if (e.target === convoModal) { stopConvo(); convoModal.classList.add('hidden'); convoModal.classList.remove('flex'); } });
+        convoBtnA.addEventListener('click', () => listenSide('A'));
+        convoBtnB.addEventListener('click', () => listenSide('B'));
+      })();
+
+      // Document / Subtitle Batch Import (.TXT / .SRT / .VTT / .MD)
+      (function initImportDoc() {
+        const btn = $('importDocBtn');
+        const input = $('importDocInput');
+        if (!btn || !input) return;
+        btn.addEventListener('click', () => input.click());
+        input.addEventListener('change', async () => {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          const raw = await file.text();
+          const lines = raw.split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(l => l && !/^\d+$/.test(l) && !/-->/.test(l) && l !== 'WEBVTT')
+            .slice(0, 25);
+          if (lines.length === 0) { showToast('No translatable lines found'); return; }
+          showToast(`Importing ${lines.length} line${lines.length === 1 ? '' : 's'}...`);
+          for (const line of lines) {
+            await addUtterance(line);
+          }
+          input.value = '';
+          showToast(`Imported & translated ${lines.length} lines!`);
+        });
       })();
 
       initSpeech();
