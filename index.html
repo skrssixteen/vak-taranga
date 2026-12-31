@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --bg-page: #faf7f2;
@@ -139,9 +140,45 @@
     .mic-live:hover { background-color: #b91c1c !important; }
     .surface-card { transition: box-shadow 0.2s ease, border-color 0.2s ease; }
     .surface-card:hover { box-shadow: 0 6px 24px -10px rgba(31, 36, 48, 0.12); }
+    #threeBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.92;
+      transition: opacity 0.4s ease;
+    }
+    #threeBgCanvas.hidden-3d { opacity: 0; }
+    header, main, footer { position: relative; z-index: 1; }
+    header.surface-card {
+      background-color: color-mix(in srgb, var(--bg-card) 78%, transparent) !important;
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+    }
+    .surface-card {
+      background-color: color-mix(in srgb, var(--bg-card) 86%, transparent) !important;
+      backdrop-filter: blur(16px) saturate(125%);
+      -webkit-backdrop-filter: blur(16px) saturate(125%);
+      box-shadow: 0 12px 34px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    html.dark .surface-card {
+      background-color: color-mix(in srgb, var(--bg-card) 80%, transparent) !important;
+      box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    main .surface-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px -16px rgba(180, 83, 9, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    html.dark main .surface-card:hover {
+      box-shadow: 0 20px 48px -16px rgba(245, 158, 11, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <canvas id="threeBgCanvas" aria-hidden="true"></canvas>
 
   <!-- Header -->
   <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 88%, transparent); border-color: var(--border-soft);">
@@ -182,6 +219,9 @@
         <button id="teleprompterBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-muted hover:opacity-90 transition hidden sm:inline-flex items-center gap-1.5 cursor-pointer" title="Fullscreen Presenter / Classroom View (Alt+P)">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
           Presenter
+        </button>
+        <button id="toggle3dBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold surface-muted hover:opacity-90 transition cursor-pointer" style="color: var(--accent);" title="Toggle 3D acoustic wave scene">
+          3D
         </button>
         <button id="themeToggle" type="button" class="p-2 rounded-lg surface-muted hover:opacity-90 transition cursor-pointer" aria-label="Toggle dark mode" title="Toggle theme">
           <svg id="sunIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
@@ -800,6 +840,9 @@
       let interimAbortController = null;
       let glossaryRules = [];
       let glossaryEnabled = true;
+      let liveAudioEnergy = 0;
+      let threeEnabled = true;
+      let updateThreeTheme = () => {};
       const waveCtx = waveCanvas.getContext('2d');
 
       function escapeHtml(str) {
@@ -1873,6 +1916,7 @@
             let sumSq = 0;
             for (let i = 0; i < timeBuffer.length; i++) sumSq += timeBuffer[i] * timeBuffer[i];
             const rms = Math.sqrt(sumSq / timeBuffer.length);
+            liveAudioEnergy = Math.min(1, rms * 14);
             const db = rms > 0.00001 ? Math.max(-60, Math.min(0, 20 * Math.log10(rms))) : -60;
             const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
             dbMeterBar.style.width = `${pct.toFixed(0)}%`;
@@ -1904,6 +1948,7 @@
           waveCtx.fillRect(i * (barW + gap), (waveCanvas.height - 4) / 2, barW, 4);
         }
         if (dbMeterBar) dbMeterBar.style.width = '0%';
+        liveAudioEnergy = 0;
         if (dbMeterLabel) dbMeterLabel.textContent = '-∞ dB';
       }
 
@@ -2183,6 +2228,7 @@
         sunIcon.classList.toggle('hidden', !isDark);
         moonIcon.classList.toggle('hidden', isDark);
         try { localStorage.setItem('vaktaranga_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        updateThreeTheme();
       });
 
       copySrcBtn.addEventListener('click', () => copyToClipboard(segments.map(s => s.sourceText).join('\n'), 'Original transcript'));
@@ -2281,6 +2327,171 @@
         showToast(`Added: ${fromVal} → ${toVal}`);
       });
       loadGlossary();
+
+      // Interactive 3D Acoustic Wave Scene (Three.js r128)
+      (function initThreeScene() {
+        const bgCanvas = document.getElementById('threeBgCanvas');
+        const toggle3dBtn = document.getElementById('toggle3dBtn');
+        if (!bgCanvas || !window.THREE) {
+          if (toggle3dBtn) toggle3dBtn.classList.add('hidden');
+          return;
+        }
+        try {
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
+          camera.position.set(0, 0.4, 8.5);
+
+          const renderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+
+          // Harmonic 3D torus knot representing waves of speech (VākTaraṅga)
+          const knotGeo = new THREE.TorusKnotGeometry(2.15, 0.52, 160, 24, 2, 3);
+          const knotMat = new THREE.MeshBasicMaterial({
+            color: 0xb45309,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.18
+          });
+          const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+          knotMesh.position.set(0, 0.1, -1.5);
+          scene.add(knotMesh);
+
+          // Inner radiant icosahedron core
+          const coreGeo = new THREE.IcosahedronGeometry(1.15, 2);
+          const coreMat = new THREE.MeshBasicMaterial({
+            color: 0x1e3a5f,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.22
+          });
+          const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+          coreMesh.position.set(0, 0.1, -1.5);
+          scene.add(coreMesh);
+
+          // Flowing 3D particle wave ribbon
+          const cols = 52, rows = 26;
+          const totalPts = cols * rows;
+          const positions = new Float32Array(totalPts * 3);
+          const baseX = new Float32Array(totalPts);
+          const baseZ = new Float32Array(totalPts);
+          let idx = 0;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const x = (c - cols / 2) * 0.44;
+              const z = (r - rows / 2) * 0.44 - 2.0;
+              baseX[idx] = x;
+              baseZ[idx] = z;
+              positions[idx * 3] = x;
+              positions[idx * 3 + 1] = -2.2;
+              positions[idx * 3 + 2] = z;
+              idx++;
+            }
+          }
+          const waveGeo = new THREE.BufferGeometry();
+          waveGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          const waveMat = new THREE.PointsMaterial({
+            color: 0xd97706,
+            size: 0.085,
+            transparent: true,
+            opacity: 0.58
+          });
+          const wavePoints = new THREE.Points(waveGeo, waveMat);
+          scene.add(wavePoints);
+
+          // Floating ambient star/mantra particles
+          const ambCount = 120;
+          const ambPos = new Float32Array(ambCount * 3);
+          for (let i = 0; i < ambCount; i++) {
+            ambPos[i * 3] = (Math.random() - 0.5) * 20;
+            ambPos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+            ambPos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 3;
+          }
+          const ambGeo = new THREE.BufferGeometry();
+          ambGeo.setAttribute('position', new THREE.BufferAttribute(ambPos, 3));
+          const ambMat = new THREE.PointsMaterial({
+            color: 0x3b82f6,
+            size: 0.07,
+            transparent: true,
+            opacity: 0.35
+          });
+          const ambPoints = new THREE.Points(ambGeo, ambMat);
+          scene.add(ambPoints);
+
+          updateThreeTheme = () => {
+            const dark = document.documentElement.classList.contains('dark');
+            knotMat.color.setHex(dark ? 0xf59e0b : 0xb45309);
+            knotMat.opacity = dark ? 0.24 : 0.14;
+            coreMat.color.setHex(dark ? 0x6366f1 : 0x1e3a5f);
+            coreMat.opacity = dark ? 0.28 : 0.16;
+            waveMat.color.setHex(dark ? 0xfbbf24 : 0xc2410c);
+            waveMat.opacity = dark ? 0.72 : 0.48;
+            ambMat.color.setHex(dark ? 0x818cf8 : 0x1e3a5f);
+            ambMat.opacity = dark ? 0.45 : 0.28;
+          };
+          updateThreeTheme();
+
+          let mouseX = 0, mouseY = 0;
+          window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+          }, { passive: true });
+
+          window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+          });
+
+          if (toggle3dBtn) {
+            toggle3dBtn.addEventListener('click', () => {
+              threeEnabled = !threeEnabled;
+              bgCanvas.classList.toggle('hidden-3d', !threeEnabled);
+              toggle3dBtn.style.opacity = threeEnabled ? '1' : '0.45';
+              showToast(threeEnabled ? '3D Wave Studio ON' : '3D Wave Studio OFF');
+            });
+          }
+
+          let t = 0;
+          let smoothEnergy = 0;
+          const animate = () => {
+            requestAnimationFrame(animate);
+            if (!threeEnabled) return;
+            t += 0.014;
+            smoothEnergy += (liveAudioEnergy - smoothEnergy) * 0.15;
+
+            knotMesh.rotation.x = t * 0.22 + mouseY * 0.12;
+            knotMesh.rotation.y = t * 0.34 + mouseX * 0.18;
+            const knotScale = 1 + smoothEnergy * 0.38 + Math.sin(t * 1.4) * 0.03;
+            knotMesh.scale.set(knotScale, knotScale, knotScale);
+
+            coreMesh.rotation.x = -t * 0.45;
+            coreMesh.rotation.y = -t * 0.28;
+            const coreScale = 1 + smoothEnergy * 0.52;
+            coreMesh.scale.set(coreScale, coreScale, coreScale);
+
+            const posArr = waveGeo.attributes.position.array;
+            const amp = 0.42 + smoothEnergy * 1.25;
+            for (let i = 0; i < totalPts; i++) {
+              const x = baseX[i];
+              const z = baseZ[i];
+              posArr[i * 3 + 1] = -2.2 + Math.sin(x * 0.48 + t * 1.6) * Math.cos(z * 0.42 + t * 1.1) * amp;
+            }
+            waveGeo.attributes.position.needsUpdate = true;
+
+            ambPoints.rotation.y = t * 0.03;
+            camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.04;
+            camera.position.y += (-mouseY * 0.35 + 0.4 - camera.position.y) * 0.04;
+            camera.lookAt(0, 0, -1.5);
+
+            renderer.render(scene, camera);
+          };
+          animate();
+        } catch (err) {
+          bgCanvas.style.display = 'none';
+          if (toggle3dBtn) toggle3dBtn.classList.add('hidden');
+        }
+      })();
 
       initSpeech();
       renderOutputs();
